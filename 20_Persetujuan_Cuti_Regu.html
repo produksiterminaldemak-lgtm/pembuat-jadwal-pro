@@ -1,0 +1,9 @@
+<section class="cuti-lampiran">
+<h2>LEMBAR PERTIMBANGAN CUTI <?= data.namaRegu.toUpperCase() ?></h2>
+<p>Pengajuan <?= data.jenisCuti ?> atas nama:</p>
+<table><tr><td>Nama</td><td><?= data.namaPegawai ?></td></tr><tr><td>NIP/NIPPPK</td><td><?= data.nipLengkapPegawai ?></td></tr><tr><td>Regu</td><td><?= data.namaRegu ?></td></tr><tr><td>Periode</td><td><?= data.tanggalMulai ?> s.d. <?= data.tanggalSelesai ?></td></tr><tr><td>Jumlah</td><td><?= data.jumlahCuti ?> hari kerja</td></tr></table>
+<p>Pertimbangan ketua regu (diisi setelah pemeriksaan):</p>
+<p>□ Disetujui &nbsp; □ Ditangguhkan &nbsp; □ Tidak disetujui</p>
+<p>Catatan pengaturan petugas pengganti:<br>................................................................................<br>................................................................................</p>
+<div class="ttd"><?= data.tempatPengajuan ?>, <?= data.tanggalPengajuan ?><br>Ketua <?= data.namaRegu ?><div class="ruang-ttd"></div><b><?= data.namaKetua ?></b><br><?= data.nipLengkapKetua ?></div>
+</section>

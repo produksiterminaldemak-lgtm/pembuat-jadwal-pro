@@ -1,0 +1,56 @@
+@page {size:A4 landscape;margin:7mm 7mm 8mm 7mm;}
+* {box-sizing:border-box;}
+html,body {margin:0;padding:0;background:#fff;color:#111;}
+body {font-family:Arial,Helvetica,sans-serif;font-size:7pt;line-height:1.15;}
+.sheet {width:100%;}
+.rekap-grup {width:100%;}
+.header-rekap {position:relative;min-height:24mm;border-bottom:0.5pt solid #222;display:flex;align-items:flex-start;padding-bottom:1mm;}
+.logo-slot {width:25mm;height:22mm;display:flex;align-items:center;justify-content:center;font-size:5pt;color:#777;flex:0 0 auto;}
+.kop {flex:1;text-align:center;}
+.kop-kementerian {font-size:9pt;font-weight:700;}
+.kop-direktorat {font-size:8pt;font-weight:700;}
+.kop-balai {font-size:7.2pt;font-weight:700;}
+.kop-info {display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:2mm;font-size:5.5pt;border-top:0.4pt solid #333;padding-top:1mm;}
+.unit-title {text-align:center;font-size:8pt;font-weight:700;margin-top:1.4mm;}
+.period-title {text-align:center;font-size:8pt;font-weight:700;margin-top:0.6mm;}
+.page-number {text-align:right;font-size:5pt;color:#666;margin-top:0.5mm;}
+table.rekap tr.group-row td {background:#1f2933 !important;color:#ffffff !important;font-weight:700;text-align:left;padding:1.2mm 1.8mm;text-transform:uppercase;letter-spacing:.3px;font-size:6.4pt;}
+table.rekap tr.pns-row td {background:#546e7a !important;}
+table.rekap {width:100%;border-collapse:collapse;table-layout:fixed;}
+table.rekap th,table.rekap td {border:0.45pt solid #222;padding:0.7mm 0.6mm;vertical-align:middle;}
+table.rekap th {background:#d9d9d9;font-weight:700;text-align:center;font-size:5.6pt;height:12mm;}
+table.rekap td {font-size:6.3pt;height:5.4mm;}
+table.rekap .no {width:6.5mm;text-align:center;}
+table.rekap .nama {width:46mm;text-align:left;}
+table.rekap .nip {width:34mm;text-align:center;font-size:5.5pt;white-space:nowrap;}
+table.rekap .pelapis {width:13mm;text-align:center;}
+table.rekap .hari-kerja {width:12.5mm;text-align:center;}
+table.rekap .hadir {width:10.5mm;text-align:center;}
+table.rekap .keterangan {width:54mm;text-align:left;line-height:1.15;}
+td.angka {text-align:center;font-weight:700;}
+.logo-rekap {width:14mm;height:16mm;object-fit:contain;display:block;}
+.bottom-rekap {display:flex;justify-content:flex-end;width:100%;margin-top:2.5mm;break-inside:avoid;page-break-inside:avoid;}
+.signature-rekap {width:75mm;flex:0 0 auto;font-size:7pt;line-height:1.35;color:#111;}
+.signature-space {height:11mm;}
+.signature-name {font-weight:700;text-decoration:underline;}
+.page-break {break-before:page;page-break-before:always;}
+.last-page {break-inside:avoid;page-break-inside:avoid;break-before:avoid;page-break-before:avoid;}
+@media screen {body {padding:10mm;background:#e8eaed;}
+.sheet {max-width:281mm;margin:0 auto;padding:7mm;background:#fff;box-shadow:0 0 5mm rgba(0,0,0,.15);}
+}
+@media print {body {background:#fff;}
+.sheet {width:100%;padding:0;box-shadow:none;}
+}
+@media screen and (prefers-color-scheme:dark) {body {background:#101317;color:#d7dbe0;}
+.sheet {background:#181c22;box-shadow:none;}
+.kop-kementerian,.kop-direktorat,.kop-balai,.unit-title,.period-title {color:#f2f4f6;}
+.kop-info {border-color:#454b53;}
+table.rekap tr.group-row td {background:#0d1117 !important;color:#f2f4f6 !important;}
+table.rekap tr.pns-row td {background:#263238 !important;}
+table.rekap th {background:#22272e;color:#e5e8eb;}
+table.rekap th,table.rekap td {border-color:#3a4048;}
+table.rekap td {color:#d7dbe0;}
+.signature-rekap {color:#d7dbe0 !important;}
+.signature-name {color:#f2f4f6 !important;}
+.page-number {color:#8b949e !important;}
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { margin: 0; padding: 16px 18px; color: #1f2937; background: #ffffff; }
+    .sub { font-size: 12.5px; color: #4b5563; margin: 0 0 14px; line-height: 1.45; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+    select, input[type="number"], input[type="date"] {
+      width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px;
+      font-size: 13.5px; background: #fff;
+    }
+    select:focus, input:focus { outline: none; border-color: #1d4ed8; box-shadow: 0 0 0 2px rgba(29,78,216,.15); }
+    .hint { font-size: 11px; color: #6b7280; margin-top: 3px; }
+    .err {
+      display: none; margin-top: 10px; padding: 8px 10px; border-radius: 6px;
+      background: #fef2f2; color: #991b1b; font-size: 12px; border: 1px solid #fecaca;
+    }
+    .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+    button {
+      padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none;
+    }
+    .btn-cancel { background: #f3f4f6; color: #374151; }
+    .btn-cancel:hover { background: #e5e7eb; }
+    .btn-primary { background: #1d4ed8; color: #ffffff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <p class="sub">
+    Pilih periode jadwal yang ingin dibuat atau diperbarui. Pengaturan di sheet <b>Config</b> akan otomatis disesuaikan.
+  </p>
+
+  <div class="field">
+    <label for="bulan">Bulan Jadwal</label>
+    <select id="bulan">
+      <? for (var i = 0; i < daftarBulan.length; i++) { ?>
+        <option value="<?= daftarBulan[i] ?>" <?= daftarBulan[i] === bulan ? 'selected' : '' ?>>
+          <?= daftarBulan[i] ?>
+        </option>
+      <? } ?>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="tahun">Tahun</label>
+    <input type="number" id="tahun" min="2020" max="2100" value="<?= tahun ?>">
+  </div>
+
+  <div class="field">
+    <label for="ditetapkan">Tanggal Penetapan (di atas tanda tangan)</label>
+    <input type="date" id="ditetapkan" value="<?= ditetapkanIso ?>">
+    <div class="hint">Opsional — biarkan jika tanggal penetapan di Config sudah sesuai.</div>
+  </div>
+
+  <div id="errBox" class="err"></div>
+
+  <div class="actions">
+    <button type="button" class="btn-cancel" onclick="google.script.host.close()">Batal</button>
+    <button type="button" id="btnSubmit" class="btn-primary" onclick="kirim()">✨ Buat / Perbarui Jadwal</button>
+  </div>
+
+  <script>
+    function kirim() {
+      var btn = document.getElementById('btnSubmit');
+      var err = document.getElementById('errBox');
+      err.style.display = 'none';
+
+      var payload = {
+        bulan: document.getElementById('bulan').value,
+        tahun: Number(document.getElementById('tahun').value),
+        ditetapkanIso: document.getElementById('ditetapkan').value
+      };
+
+      if (!payload.tahun || payload.tahun < 2020 || payload.tahun > 2100) {
+        err.textContent = 'Tahun harus berupa angka 4 digit yang valid (2020–2100).';
+        err.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sedang membuat jadwal...';
+
+      google.script.run
+        .withSuccessHandler(function () {
+          // generateJadwal() membuka dialog hasil sendiri jika sukses;
+          // jika tidak, tutup dialog ini dengan aman.
+          google.script.host.close();
+        })
+        .withFailureHandler(function (e) {
+          btn.disabled = false;
+          btn.textContent = '✨ Buat / Perbarui Jadwal';
+          err.textContent = (e && e.message) ? e.message : 'Terjadi kesalahan saat memproses jadwal.';
+          err.style.display = 'block';
+        })
+        .prosesBuatJadwalCepat(payload);
+    }
+  </script>
+</body>
+</html>

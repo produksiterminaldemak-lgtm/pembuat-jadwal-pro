@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #eef1f4; color: #17202a; }
+    
+    /* Top Bar Styling */
+    .bar { padding: 12px 16px; background: #fff; border-bottom: 1px solid #d7dde3; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .bar label { font-size: 12px; font-weight: 700; color: #374151; }
+    .bar select, .bar input { font: 13px Arial; border: 1px solid #bfc7d1; border-radius: 4px; padding: 6px 8px; background: #fff; }
+    .bar select { min-width: 260px; }
+    .bar input[type=date] { width: 140px; }
+    .bar input[type=text] { width: 200px; }
+    
+    button { border: 0; border-radius: 4px; padding: 8px 16px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .primary { background: #1f2937; color: #fff; }
+    .primary:hover:not(:disabled) { background: #374151; }
+    
+    .status { font-size: 13px; color: #b91c1c; font-weight: bold; margin-left: auto; }
+    
+    /* Dashboard Hasil Styling */
+    .dashboard-container { 
+      padding: 40px 20px; 
+      text-align: center; 
+      background: #fff; 
+      margin: 30px auto; 
+      max-width: 700px;
+      border-radius: 8px; 
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+      border: 1px solid #e5e7eb;
+    }
+    .welcome-message { color: #6b7280; line-height: 1.6; }
+    .welcome-message h3 { color: #374151; margin-bottom: 8px; }
+    
+    .result-area { display: none; }
+    .result-area h3 { color: #065f46; margin-bottom: 5px; font-size: 20px; }
+    .result-area p { color: #6b7280; font-size: 14px; margin-bottom: 24px; }
+    
+    .link-list { display: flex; flex-direction: column; gap: 12px; max-width: 450px; margin: 0 auto; }
+    .link-btn { 
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 12px 20px; background: #f9fafb; color: #374151; 
+      text-decoration: none; border-radius: 6px; font-weight: bold; 
+      transition: 0.2s; border: 1px solid #d1d5db; 
+    }
+    .link-btn:hover { background: #f3f4f6; border-color: #9ca3af; }
+    .link-btn.primary-link { background: #2563eb; color: #fff; border: none; }
+    .link-btn.primary-link:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <label>Pegawai</label>
+    <select id="pegawai" onchange="muatProfil()"></select>
+    
+    <label>Jenis Cuti</label>
+    <select id="jenis">
+      <option value="">-- pilih --</option>
+      <option>Cuti Tahunan</option>
+      <option>Cuti Besar</option>
+      <option>Cuti Sakit</option>
+      <option>Cuti Melahirkan</option>
+      <option>Cuti Karena Alasan Penting</option>
+      <option>Cuti di Luar Tanggungan Negara</option>
+    </select>
+    
+    <label>Nota Dinas</label> 
+    <input id="nomorNotaDinas" type="text" placeholder="Contoh: 100"> 
+    
+    <label>Tgl Pengajuan</label> 
+    <input id="tglPengajuan" type="date"> 
+    
+    <label>Mulai</label> 
+    <input id="tglMulai" type="date"> 
+    
+    <label>Selesai</label> 
+    <input id="tglSelesai" type="date">
+    
+    <input id="alasan" type="text" placeholder="Alasan cuti">
+    <input id="alamat" type="text" placeholder="Alamat selama cuti">
+    <input id="telepon" type="text" placeholder="Telepon">
+    
+    <button class="primary" id="btnGenerate" onclick="generateDokumen()">Generate Dokumen</button>
+    <span id="status" class="status"></span>
+  </div>
+
+  <div class="dashboard-container">
+    <!-- Tampilan Awal -->
+    <div id="welcomeMessage" class="welcome-message">
+      <h3>Siap Membuat Dokumen Cuti</h3>
+      <p>Pilih pegawai dan lengkapi data administrasi di bar atas.<br>Setelah selesai, klik tombol <b>Generate Dokumen</b> untuk memproses PDF dan Google Docs.</p>
+    </div>
+
+    <!-- Tampilan Setelah Berhasil -->
+    <div id="resultArea" class="result-area">
+      <h3>🎉 Dokumen Berhasil Dibuat!</h3>
+      <p>Silakan klik tautan di bawah ini untuk melihat arsip atau mengedit dokumen.</p>
+      <div id="linkContainer" class="link-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const pegawai = <?!=pegawaiJson?>;
+    let profil = null;
+    const el = id => document.getElementById(id);
+
+    function init(){
+      const sel = el('pegawai');
+      pegawai.forEach(p => {
+        const o = document.createElement('option');
+        o.value = p.id;
+        o.textContent = p.nama;
+        sel.appendChild(o);
+      });
+      
+      const target = pegawai.find(p => p.jabatan === 'Pengawas Satuan Pelayanan');
+      if (target) sel.value = target.id;
+      
+      const now = new Date();
+      const iso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      
+      el('tglPengajuan').value = iso;
+      el('jenis').value = 'Cuti Tahunan';
+      el('alasan').value = 'Keperluan Keluarga';
+      
+      muatProfil();
+    }
+
+    function muatProfil(){
+      profil = null;
+      const requestId = el('pegawai').value;
+      setStatus('Memuat data pegawai...', '#2563eb');
+      
+      google.script.run
+        .withSuccessHandler(function(data){
+          if(el('pegawai').value !== requestId) return;
+          profil = data;
+          el('alamat').value = data.alamat || '';
+          el('telepon').value = data.telepon || '';
+          setStatus('');
+        })
+        .withFailureHandler(function(err){
+          if(el('pegawai').value !== requestId) return;
+          profil = null;
+          el('alamat').value = '';
+          el('telepon').value = '';
+          setStatus(err.message || String(err), '#b91c1c');
+        })
+        .ambilProfilCuti(el('pegawai').value);
+    }
+
+    function validasiFormCuti() {
+      if(!profil) return 'Data pegawai belum siap.';
+      if(!el('jenis').value) return 'Jenis cuti wajib dipilih.';
+      if(!el('nomorNotaDinas').value.trim()) return 'Nomor Nota Dinas wajib diisi.';
+      if(!el('tglPengajuan').value) return 'Tanggal pengajuan wajib diisi.';
+      if(!el('tglMulai').value) return 'Tanggal mulai cuti wajib diisi.';
+      if(!el('tglSelesai').value) return 'Tanggal selesai cuti wajib diisi.';
+      if(el('tglSelesai').value < el('tglMulai').value) return 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
+      if(!el('alasan').value.trim()) return 'Alasan cuti wajib diisi.';
+      return '';
+    }
+
+    function generateDokumen(){
+      const pesan = validasiFormCuti();
+      if(pesan){
+        setStatus(pesan, '#b91c1c');
+        return;
+      }
+
+      const payload = {
+        idPegawai: el('pegawai').value,
+        nama: profil.nama,
+        jenisCuti: el('jenis').value,
+        nomorNotaDinas: el('nomorNotaDinas').value,
+        tanggalPengajuan: el('tglPengajuan').value,
+        tanggalMulai: el('tglMulai').value,
+        tanggalSelesai: el('tglSelesai').value,
+        alasanCuti: el('alasan').value,
+        alamat: el('alamat').value,
+        telepon: el('telepon').value
+      };
+
+      document.querySelectorAll('button').forEach(b => b.disabled = true);
+      setStatus('Sedang memproses folder dan dokumen... Mohon tunggu.', '#2563eb');
+      el('welcomeMessage').style.display = 'none';
+      el('resultArea').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler(function(hasil){
+          document.querySelectorAll('button').forEach(b => b.disabled = false);
+          setStatus('');
+          tampilkanDashboard(hasil);
+        })
+        .withFailureHandler(function(err){
+          document.querySelectorAll('button').forEach(b => b.disabled = false);
+          setStatus(err.message || String(err), '#b91c1c');
+          el('welcomeMessage').style.display = 'block';
+        })
+        .prosesCutiGenerator(payload);
+    }
+
+    function tampilkanDashboard(hasil) {
+      const container = el('linkContainer');
+      let html = '';
+      
+      // Tombol Folder
+      html += `<a href="${hasil.folderUrl}" target="_blank" class="link-btn primary-link">📁 Buka Folder Arsip Bulan Ini</a>`;
+      
+      // Tombol File (Docs & PDF)
+      hasil.files.forEach(f => {
+        let icon = f.nama.includes("PDF") ? "📄" : "📝";
+        html += `<a href="${f.url}" target="_blank" class="link-btn">${icon} ${f.nama}</a>`;
+      });
+
+      container.innerHTML = html;
+      el('resultArea').style.display = 'block';
+    }
+
+    function setStatus(t, color = '#b91c1c'){
+      const elStatus = el('status');
+      elStatus.textContent = t;
+      elStatus.style.color = color;
+    }
+
+    // Eksekusi awal
+    init();
+  </script>
+</body>
+</html>

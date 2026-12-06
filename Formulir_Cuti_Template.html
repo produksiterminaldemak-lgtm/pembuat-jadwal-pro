@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title><?= data.fileName ?></title>
+    <style>
+        /* Desain CSS Siap Cetak A4 */
+        @page {
+            size: A4;
+            margin: 0.5cm 0.5cm 0.5cm 0.5cm;
+        }
+        
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 9.5pt;
+            line-height: 1.18;
+            color: #000;
+            margin: 0;
+            padding: 0;
+            background-color: #fff;
+        }
+
+        /* Tampilan di layar browser */
+        @media screen {
+            body {
+                background-color: #f5f5f5;
+                padding: 30px 0;
+            }
+            .page {
+                width: 210mm;
+                min-height: 297mm;
+                padding: 0.5cm;
+                margin: 0 auto;
+                background-color: #fff;
+                box-shadow: 0 0 15px rgba(0,0,0,0.1);
+                box-sizing: border-box;
+            }
+        }
+
+        /* Tampilan saat dicetak */
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+            .page {
+                width: 100%;
+                min-height: auto;
+                padding: 0;
+                margin: 0;
+                box-shadow: none;
+                box-sizing: border-box;
+            }
+        }
+
+        .header-container {
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .header-right {
+            float: none;
+            margin-left: auto;
+            text-align: left;
+            width: 260px;
+            font-size: 10pt;
+            line-height: 1.3;
+        }
+
+        .title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 11pt;
+            text-decoration: underline;
+            margin-top: 12px;
+            margin-bottom: 8px;
+            clear: both;
+            letter-spacing: 0.5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 4px;
+        }
+
+        td {
+            border: 1px solid #000;
+            padding: 2px 6px;
+            vertical-align: top;
+            font-size: 9.5pt;
+        }
+
+        .section-header {
+            font-weight: bold;
+            padding: 2px 6px;
+            font-size: 9.5pt;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .no-border-left {
+            border-left: none;
+        }
+
+        .no-border-right {
+            border-right: none;
+        }
+
+        .bold-underline {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        /* Layout spesifik untuk tanda tangan */
+        .signature-block {
+            text-align: center;
+            width: 300px;
+            margin: 6px auto 0 auto;
+            line-height: 1.2;
+        }
+
+        .telp-line {
+            border-bottom: 1px solid #000;
+            padding-bottom: 3px;
+            margin-bottom: 2px;
+            margin-left: -6px;
+            margin-right: -6px;
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+
+        .signature-space {
+            height: 48px;
+        }
+
+        /* Baris untuk persetujuan atasan */
+        .approval-row td {
+            height: 75px;
+        }
+        
+        .approval-signature {
+            text-align: center;
+            width: 340px;
+            margin: 10px auto 0 auto;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <!-- Header Kanan atas -->
+    <div class="header-container">
+        <div class="header-right">
+            <?= data.tempatTanggal ?><br>
+            Kepada<br>
+            Yth. <?= data.tujuanSurat ?>
+        </div>
+    </div>
+
+    <!-- Judul Formulir -->
+    <div class="title">FORMULIR PERMINTAAN DAN PEMBERIAN CUTI</div>
+
+    <!-- I. DATA PEGAWAI -->
+    <table>
+        <tr>
+            <td colspan="4" class="section-header">I. DATA PEGAWAI</td>
+        </tr>
+        <tr>
+            <td style="width: 15%;">Nama</td>
+            <td style="width: 35%;"><?= data.nama ?></td>
+            <td style="width: 10%;">NIP</td>
+            <td style="width: 40%;"><?= data.nip ?></td>
+        </tr>
+        <tr>
+            <td>Jabatan</td>
+            <td><?= data.jabatan ?></td>
+            <td>Masa Kerja</td>
+            <td><?= data.masaKerja ?></td>
+        </tr>
+        <tr>
+            <td>Unit Kerja</td>
+            <td colspan="3"><?= data.unitKerja ?></td>
+        </tr>
+    </table>
+
+    <!-- II. JENIS CUTI YANG DIAMBIL -->
+<table>
+    <tr>
+        <td colspan="4" class="section-header">II. JENIS CUTI YANG DIAMBIL **</td>
+    </tr>
+
+    <tr>
+        <td style="width: 42%;">1. Cuti Tahunan</td>
+        <td style="width: 8%;" class="text-center"><?= data.vCutiTahunan ?></td>
+
+        <td style="width: 42%;">2. Cuti Besar</td>
+        <td style="width: 8%;" class="text-center"><?= data.vCutiBesar ?></td>
+    </tr>
+
+    <tr>
+        <td>3. Cuti Sakit</td>
+        <td class="text-center"><?= data.vCutiSakit ?></td>
+
+        <td>4. Cuti Melahirkan</td>
+        <td class="text-center"><?= data.vCutiMelahirkan ?></td>
+    </tr>
+
+    <tr>
+        <td>5. Cuti Karena Alasan Penting</td>
+        <td class="text-center"><?= data.vCutiAlasanPenting ?></td>
+
+        <td>6. Cuti di Luar Tanggungan Negara</td>
+        <td class="text-center"><?= data.vCutiLuarTanggungan ?></td>
+    </tr>
+</table>
+
+    <!-- III. ALASAN CUTI -->
+    <table>
+        <tr>
+            <td class="section-header">III. ALASAN CUTI</td>
+        </tr>
+        <tr>
+            <td style="height: 18px;"><?= data.alasanCuti ?></td>
+        </tr>
+    </table>
+
+    <!-- IV. LAMANYA CUTI -->
+    <table>
+        <tr>
+            <td colspan="7" class="section-header">IV. LAMANYA CUTI</td>
+        </tr>
+        <tr>
+            <td style="width: 10%;">Selama</td>
+            <td style="width: 8%;" class="text-center"><?= data.jumlahCuti ?></td>
+            <td style="width: 24%;">(hari/<span style="text-decoration: line-through;">bulan/tahun</span>)*</td>
+            <td style="width: 15%;">mulai tanggal</td>
+            <td style="width: 15%;" class="text-center"><?= data.tanggalMulai ?></td>
+            <td style="width: 8%;" class="text-center">s.d</td>
+            <td style="width: 20%;" class="text-center"><?= data.tanggalSelesai ?></td>
+        </tr>
+    </table>
+
+    <!-- V. CATATAN CUTI -->
+    <table>
+        <tr>
+            <td colspan="5" class="section-header">V. CATATAN CUTI ***</td>
+        </tr>
+        <tr>
+            <td colspan="3" style="width: 42%;">1. CUTI TAHUNAN</td>
+            <td style="width: 43%;" class="no-border-right">2. CUTI BESAR</td>
+            <td style="width: 15%;" class="no-border-left"></td>
+        </tr>
+        <tr>
+            <td class="text-center" style="width: 10%;">Tahun</td>
+            <td class="text-center" style="width: 8%;">Sisa</td>
+            <td class="text-center" style="width: 24%;">Keterangan</td>
+            <td class="no-border-right">3. CUTI SAKIT</td>
+            <td class="no-border-left"></td>
+        </tr>
+        <tr>
+            <td class="text-center">N-2</td>
+            <td></td>
+            <td></td>
+            <td class="no-border-right">4. CUTI MELAHIRKAN</td>
+            <td class="no-border-left"></td>
+        </tr>
+        <tr>
+            <td class="text-center">N-1</td>
+            <td></td>
+            <td></td>
+            <td class="no-border-right">5. CUTI KARENA ALASAN PENTING</td>
+            <td class="no-border-left"></td>
+        </tr>
+        <tr>
+            <td class="text-center">N</td>
+            <td></td>
+            <td class="text-center">Ditangguhkan</td>
+            <td class="no-border-right">6. CUTI DI LUAR TANGGUNGAN NEGARA</td>
+            <td class="no-border-left"></td>
+        </tr>
+    </table>
+
+    <!-- VI. ALAMAT SELAMA MENJALANKAN CUTI -->
+    <table>
+        <tr>
+            <td colspan="2" class="section-header">VI. ALAMAT SELAMA MENJALANKAN CUTI</td>
+        </tr>
+        <tr>
+            <td style="width: 51%; height: 75px; line-height: 1.3;">
+                <?= data.alamat ?>
+            </td>
+            <td style="width: 49%;">
+                <div class="telp-line">TELP. <?= data.telepon ?></div>
+                <div class="signature-block">
+    Hormat saya,<br>
+    <div class="signature-space"></div>
+    <span class="bold-underline"><?= data.nama ?></span><br>
+    <?= data.prefixNip ?> <?= data.nip ?>
+</div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- VII. PERTIMBANGAN ATASAN LANGSUNG -->
+    <table>
+        <tr>
+            <td colspan="4" class="section-header">VII. PERTIMBANGAN ATASAN LANGSUNG **</td>
+        </tr>
+        <tr>
+            <td style="width: 15%;" class="text-center">DISETUJUI</td>
+            <td style="width: 18%;" class="text-center">PERUBAHAN****</td>
+            <td style="width: 18%;" class="text-center">DITANGGUHKAN****</td>
+            <td style="width: 49%;" class="text-center">TIDAK DISETUJUI****</td>
+        </tr>
+        <tr class="approval-row">
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>
+                <div class="approval-signature">
+                    <?= data.atasanJabatan1 ?><br>
+                    <?= data.atasanJabatan2 ?>
+                    <div class="signature-space"></div>
+                    <span class="bold-underline"><?= data.atasanNama ?></span><br>
+                    NIP. <?= data.atasanNip ?>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- VIII. KEPUTUSAN PEJABAT YANG BERWENANG MEMBERIKAN CUTI -->
+    <table>
+        <tr>
+            <td colspan="4" class="section-header">VIII. KEPUTUSAN YANG BERWENANG MEMBERIKAN CUTI **</td>
+        </tr>
+        <tr>
+            <td style="width: 15%;" class="text-center">DISETUJUI</td>
+            <td style="width: 18%;" class="text-center">PERUBAHAN****</td>
+            <td style="width: 18%;" class="text-center">DITANGGUHKAN****</td>
+            <td style="width: 49%;" class="text-center">TIDAK DISETUJUI****</td>
+        </tr>
+        <tr class="approval-row">
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>
+                <div class="approval-signature">
+                    <?= data.pejabatJabatan1 ?><br>
+                    <?= data.pejabatJabatan2 ?>
+                    <div class="signature-space"></div>
+                    <span class="bold-underline"><?= data.pejabatNama ?></span><br>
+                    NIP. <?= data.pejabatNip ?>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Footnotes (Catatan) -->
+    <table style="width: 100%; border: none; margin-top: 4px; font-size: 8pt; line-height: 1.15;">
+        <tr style="border: none;">
+            <td style="width: 60%; border: none; padding: 0;">
+                <strong>Catatan:</strong>
+                <table style="width: 100%; border: none; font-size: 8pt; margin: 0;">
+                    <tr style="border: none;"><td style="width: 30px; border: none; padding: 1px 0;">*</td><td style="border: none; padding: 1px 0;">Coret yang tidak perlu</td></tr>
+                    <tr style="border: none;"><td style="width: 30px; border: none; padding: 1px 0;">**</td><td style="border: none; padding: 1px 0;">Pilih salah satu dengan memberi tanda centang ( V )</td></tr>
+                    <tr style="border: none;"><td style="width: 30px; border: none; padding: 1px 0;">***</td><td style="border: none; padding: 1px 0;">Diisi oleh Pejabat yang menandatangani bidang kepegawaian sebelum PNS mengajukan cuti</td></tr>
+                    <tr style="border: none;"><td style="width: 30px; border: none; padding: 1px 0;">****</td><td style="border: none; padding: 1px 0;">Diberi tanda centang dan alasan</td></tr>
+                </table>
+            </td>
+            <td style="width: 40%; border: none; padding: 0; padding-left: 20px;">
+                <br>
+                <table style="width: 100%; border: none; font-size: 8pt; margin: 0;">
+                    <tr style="border: none;"><td style="width: 40px; border: none; padding: 1px 0;">N</td><td style="border: none; padding: 1px 0;">= Cuti tahun berjalan</td></tr>
+                    <tr style="border: none;"><td style="width: 40px; border: none; padding: 1px 0;">N-1</td><td style="border: none; padding: 1px 0;">= Sisa cuti 1 tahun sebelumnya</td></tr>
+                    <tr style="border: none;"><td style="width: 40px; border: none; padding: 1px 0;">N-2</td><td style="border: none; padding: 1px 0;">= Sisa cuti 2 tahun sebelumnya</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>

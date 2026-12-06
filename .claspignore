@@ -1,0 +1,10 @@
+**/**
+!*.js
+!*.gs
+!*.html
+!appsscript.json
+.git/**
+assets/**
+README.md
+.gitignore
+.clasp.json.example
