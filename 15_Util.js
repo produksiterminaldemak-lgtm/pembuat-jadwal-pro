@@ -1,5 +1,5 @@
 /**
- * 15_Util.gs — Pembuat Jadwal v3.0
+ * 15_Util.gs — Pembuat Jadwal v4.0
  *
  * Helper umum. Tidak tahu apa-apa soal jadwal, shift, atau regu.
  */

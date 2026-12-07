@@ -1,5 +1,5 @@
 /**
- * 05_Pola.gs — Pembuat Jadwal v3.0
+ * 05_Pola.gs — Pembuat Jadwal v4.0
  *
  * Pola siklus regu lapangan + jangkar.
  *

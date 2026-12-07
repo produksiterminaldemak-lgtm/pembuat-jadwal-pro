@@ -1,5 +1,5 @@
 /**
- * 03_KamusKode.gs — Pembuat Jadwal v3.0
+ * 03_KamusKode.gs — Pembuat Jadwal v4.0
  *
  * Membaca Kode_Shift, Kode_Pelapis, dan Jenis_Pegawai.
  * Setelah Slice 0, TIDAK ADA warna, jam, atau prefix NIP yang ditulis di kode.

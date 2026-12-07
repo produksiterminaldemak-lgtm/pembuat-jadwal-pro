@@ -1,5 +1,5 @@
 /**
- * 00_Konstanta.gs — Pembuat Jadwal v3.0
+ * 00_Konstanta.gs — Pembuat Jadwal v4.0
  *
  * Konstanta domain dan benih sheet. Gaya cetak berada pada renderer.
  *

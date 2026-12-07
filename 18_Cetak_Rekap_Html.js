@@ -1,5 +1,5 @@
 /**
- * 18_Cetak_Rekap_Html.gs — Pembuat Jadwal v3.0
+ * 18_Cetak_Rekap_Html.gs — Pembuat Jadwal v4.0
  *
  * Dokumen Cetak Rekap A4 (HTML).
  *
@@ -860,31 +860,6 @@ function hitungHariShiftKerjaRekap(
 // ------------------------------------------------------------------
 // KETERANGAN
 // ------------------------------------------------------------------
-function formatTanggalKeterangan(tanggal, cfg) {
-  const bulan = [
-    'Januari',
-    'Februari',
-    'Maret',
-    'April',
-    'Mei',
-    'Juni',
-    'Juli',
-    'Agustus',
-    'September',
-    'Oktober',
-    'November',
-    'Desember'
-  ];
-
-  return (
-    tanggal +
-    ' ' +
-    cfg.bulan +
-    ' ' +
-    cfg.tahun
-  );
-}
-
 function keteranganRekapPegawai(
   b,
   kamusPelapis,

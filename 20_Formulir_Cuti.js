@@ -1,6 +1,6 @@
 /** 
  * 20_Formulir_Cuti.gs 
- * Pembuat Jadwal v3.1
+ * Pembuat Jadwal v4.0
  * Modul Cuti - Integrasi Formulir HTML ke PDF & Duplikasi Template Google Docs
  */
 
@@ -447,4 +447,3 @@ function bulanKeRomawi(bulan) {
 }
 
 function tanggalValid(nilai) { return keTanggal(nilai); }
-function tanggalKeIso(nilai) { const d = tanggalValid(nilai); return d ? keIso(d) : ''; }

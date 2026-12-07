@@ -1,5 +1,5 @@
 /**
- * 04_Pegawai.gs — Pembuat Jadwal v3.0
+ * 04_Pegawai.gs — Pembuat Jadwal v4.0
  *
  * Membaca Regu_Mapping.
  * Perubahan dari v2.1: status ketua regu dan status aktif menjadi DATA
@@ -272,26 +272,6 @@ function pegawaiLapangan(daftarSemua) {
 
 function pegawaiAdmin(daftarSemua) {
   return pegawaiKategori('Admin', daftarSemua || bacaPegawai());
-}
-
-/**
- * Salinan roster untuk disimpan di sheet output (Opsi A dalam desain §11).
- *
- * Regu_Mapping hanya menyimpan kondisi terkini, sedangkan komposisi regu
- * berubah antar bulan. Snapshot ini membuat sheet jadwal lama tetap
- * mendeskripsikan dirinya sendiri walaupun master sudah berubah.
- */
-function snapshotRoster(daftarPegawai) {
-  return daftarPegawai.map(function (p) {
-    return {
-      id:       p.id,
-      nama:     p.nama,
-      nip:      p.nip,
-      jenis:    p.jenis,
-      kategori: p.kategori,
-      ketua:    p.ketua
-    };
-  });
 }
 
 /**

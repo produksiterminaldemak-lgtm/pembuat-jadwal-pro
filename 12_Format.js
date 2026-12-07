@@ -4,19 +4,6 @@
  * Dropdown dan pewarnaan bersyarat untuk area jadwal (dioptimalkan dengan batch rentang).
  */
 
-/** Semua nilai sah untuk sebuah sel jadwal: label shift + kode pelapis. */
-function nilaiSahSel(kamusShift, kamusPelapis) {
-  const label = kamusShift.daftar.map(function (i) { return i.labelSel; });
-  const pelapis = kamusPelapis.daftar.map(function (p) { return p.kode; });
-
-  const unik = {};
-  return label.concat(pelapis).filter(function (v) {
-    if (!v || unik[v]) return false;
-    unik[v] = true;
-    return true;
-  });
-}
-
 /**
  * Pasang dropdown di seluruh area tanggal dengan menggabungkan baris berurutan
  * yang memiliki blok & konteks sama (mengurangi ~50 RPC menjadi ~10 RPC).

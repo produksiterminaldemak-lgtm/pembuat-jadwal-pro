@@ -1,5 +1,5 @@
 /**
- * 02_Config.gs — Pembuat Jadwal v3.0
+ * 02_Config.gs — Pembuat Jadwal v4.0
  *
  * Membaca sheet Config berdasarkan KUNCI di kolom A, bukan alamat sel.
  * v2.1 membaca B2..B11 secara mati; menyisipkan satu baris di tengah Config

@@ -1,5 +1,5 @@
 /**
- * 90_Setup.gs — Pembuat Jadwal v3.0
+ * 90_Setup.gs — Pembuat Jadwal v4.0
  *
  * Pemasangan sheet referensi (idempoten), migrasi, dan preflight.
  * Aman dijalankan berkali-kali: sheet yang sudah ada tidak pernah ditimpa.

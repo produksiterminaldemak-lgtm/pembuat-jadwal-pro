@@ -1,5 +1,5 @@
 /**
- * 06_Libur.gs — Pembuat Jadwal v3.0
+ * 06_Libur.gs — Pembuat Jadwal v4.0
  *
  * Membaca sheet Jadwal_Libur.
  * Golongan libur ditentukan lewat pencocokan ke `Kode_Shift`, bukan lewat

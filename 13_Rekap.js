@@ -1,37 +1,10 @@
 /**
- * 13_Rekap.gs — Pembuat Jadwal v3.0
+ * 13_Rekap.js — Pembuat Jadwal v4.0
  *
  * Rekapitulasi hari dan jam kerja.
- *
- * Sumbernya SHEET LEMBAR KERJA, bukan hitungan ulang dari mesin. WFH dan
- * tukar dinas diketik manual, dan rekap harus mencerminkan yang benar-benar
- * dijalankan — bukan yang seharusnya.
- *
- * Baris ditemukan lewat kolom index tersembunyi. v2.1 menebak "data mulai
- * baris 6", dan itulah sebabnya header blok kedua ikut terhitung sebagai
- * pegawai bernama "NAMA" dengan 15 hari kerja.
+ * Sumbernya SHEET LEMBAR KERJA, bukan hitungan ulang dari mesin.
+ * Entry point menu ada di bukaDialogRekap() / prosesRekapDenganAbsensi() pada 14_Cek_Absensi.js.
  */
-
-function generateRekap() {
-  try {
-    const paket=muatJadwalTersimpan_();
-    const cfg=paket.cfg, mesin=paket.mesin, kamusPelapis=paket.kamusPelapis;
-    const hariLibur=paket.hariLibur, struktur=paket.struktur, sheetJadwal=paket.sheet;
-
-    const hasil = hitungRekap(sheetJadwal, struktur, cfg, mesin, kamusPelapis);
-
-    const namaSheet = namaSheetRekap(cfg);
-    const sheet = siapkanSheetOutput(namaSheet);
-    if (!sheet) return;
-
-    gambarRekap(sheet, cfg, mesin, kamusPelapis, hasil);
-    sheet.activate();
-    laporkanRekap(cfg, hasil);
-
-  } catch (e) {
-    pesan('Error', e.message);
-  }
-}
 
 // ------------------------------------------------------------------
 // HITUNG

@@ -1,5 +1,5 @@
 /**
- * 17_Cetak_Html.gs — Pembuat Jadwal v3.0
+ * 17_Cetak_Html.gs — Pembuat Jadwal v4.0
  *
  * Membuat dokumen cetak HTML A4 landscape berisi lapangan + admin dalam
  * satu berkas.
