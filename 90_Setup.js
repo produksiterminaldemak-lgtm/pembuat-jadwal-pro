@@ -918,7 +918,7 @@ function jalankanPreflight() {
           'jadi <code>_ARSIP_Shift_Pattern</code>.');
   }
 
-  try { const libur=bacaHariLibur(cfg.indexBulan,cfg.tahun); const mesin=muatMesinJadwal(); const pl=bacaKodePelapis(); const st=bangunJadwalGabungan(cfg,mesin,pl,pegawaiLapangan(),pegawaiAdmin(),libur); validasiStruktur_(st,mesin,pl); catat('ok','Struktur kolom dan ID valid.'); if(!libur.liburNasional.length && !libur.cutiBersama.length)catat('wrn','Daftar hari libur periode ini kosong. Pastikan kalender sudah diisi.'); } catch(e){catat('err',e.message);}
+  try { const libur=bacaHariLibur(cfg.indexBulan,cfg.tahun); const mesin=muatMesinJadwal(); const pl=bacaKodePelapis(); const mut=bacaMutasiBulan(kodePeriode(cfg)); const st=bangunJadwalGabungan(cfg,mesin,pl,pegawaiLapangan(),pegawaiAdmin(),libur,mut); validasiStruktur_(st,mesin,pl); catat('ok','Struktur kolom dan ID valid.'); if(mut.length) catat('ok','Mutasi_Bulan aktif periode ini: '+mut.length+' aturan.'); if(!libur.liburNasional.length && !libur.cutiBersama.length)catat('wrn','Daftar hari libur periode ini kosong. Pastikan kalender sudah diisi.'); } catch(e){catat('err',e.message);}
   cekPejabatCutiPreflight_(daftarPegawai, catat);
   cekAksesDrivePreflight_(cfg, catat);
   tampilkanHasilPreflight(temuan);

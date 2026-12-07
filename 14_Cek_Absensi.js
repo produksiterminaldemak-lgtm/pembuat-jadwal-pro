@@ -224,7 +224,7 @@ function evaluasiAbsensiRekap(hasil, sheetJadwal, struktur, cfg, mesin, kamusPel
       struktur.hari.forEach(function (h, idxHari) {
         const dataSel = barisGrid[h.tgl];
         const tertulis = (typeof dataSel === 'object' && dataSel !== null) ? dataSel.nilai : teks(dataSel);
-        const r = resolusiSel(tertulis, item.sel[idxHari].kode, perLabel, kamusPelapis);
+        const r = resolusiSel(tertulis, item.sel[idxHari].kode, perLabel, kamusPelapis, kamusShift);
 
         if (!r.kode) {
           selMatriks[h.tgl] = { simbol: '-', note: 'Sel jadwal kosong/tidak dikenal', tingkat: 'muted' };

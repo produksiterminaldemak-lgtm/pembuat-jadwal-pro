@@ -103,7 +103,8 @@ const r = resolusiSel(
   tertulis,
   item.sel[i].kode,
   perLabel,
-  kamusPelapis
+  kamusPelapis,
+  kamusShift
 );
 
         if (r.status === 'kosong' || r.status === 'tidak_dikenal') {

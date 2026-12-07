@@ -155,6 +155,7 @@ function pelapisBerkolom(kamusPelapis) {
  * kalau ada, itu tanda aturannya bocor keluar dari sini.
  */
 function golonganEfektif(kodeDasar, kodePelapis, kamusShift, kamusPelapis) {
+  if (teksAtas(kodeDasar) === KODE_NONAKTIF) return GOLONGAN.NONAKTIF;
   const dasar = kamusShift.perKode[teksAtas(kodeDasar)];
   const golonganDasar = dasar ? dasar.golongan : GOLONGAN.LIBUR;
 

@@ -30,7 +30,8 @@ function pasangValidasiJadwal(sheet, struktur, kamusShift, kamusPelapis, blokInf
   [BERLAKU.ADMIN, BERLAKU.LAPANGAN].forEach(function (context) {
     const values = kodeShiftUntuk(kamusShift, context)
       .map(function (s) { return s.labelSel; })
-      .concat(kamusPelapis.daftar.map(function (p) { return p.kode; }));
+      .concat(kamusPelapis.daftar.map(function (p) { return p.kode; }))
+      .concat([LABEL_NONAKTIF]);
     rules[context] = SpreadsheetApp.newDataValidation()
       .requireValueInList(values, false)
       .setAllowInvalid(false)
@@ -102,6 +103,16 @@ function pasangPewarnaanOtomatis(sheet, kamusShift, kamusPelapis) {
         .build()
     );
   });
+
+  aturan.push(
+    SpreadsheetApp.newConditionalFormatRule()
+      .whenTextEqualTo(LABEL_NONAKTIF)
+      .setBackground('#f3f4f6')
+      .setFontColor('#6b7280')
+      .setBold(false)
+      .setRanges(area)
+      .build()
+  );
 
   sheet.setConditionalFormatRules(aturan);
 }

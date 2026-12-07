@@ -57,7 +57,7 @@ function validasiStruktur_(struktur,mesin,kamusPelapis) {
  const id=teks(b.pegawai.id);if(!id)throw new Error('ID wajib diisi: '+b.pegawai.nama);
  if(ids[id])throw new Error('ID pegawai ganda: '+id);ids[id]=true;
  if(b.sel.length!==struktur.hari.length)throw new Error('Panjang deret tidak sesuai: '+id);
- b.sel.forEach(function(s){if(!mesin.kamusShift.perKode[s.kode])throw new Error('Shift dasar tidak dikenal: '+id);});
+ b.sel.forEach(function(s){if(s.kode!==KODE_NONAKTIF && !mesin.kamusShift.perKode[s.kode])throw new Error('Shift dasar tidak dikenal: '+id);});
  });});
  const last=bagiBlok(struktur.hari.length,16).slice(-1)[0];
  if(KOLOM.TGL_AWAL+(last.sampai-last.dari+1)+pelapisBerkolom(kamusPelapis).length-1>=KOLOM.IDX_ID)

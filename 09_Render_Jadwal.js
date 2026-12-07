@@ -89,9 +89,10 @@ function generateJadwal() {
     const kamusPelapis = bacaKodePelapis();
     const hariLibur = bacaHariLibur(cfg.indexBulan, cfg.tahun);
     const semuaPegawai = bacaPegawai();
+    const mutasiList = bacaMutasiBulan(kodePeriode(cfg));
 
     const struktur = bangunJadwalGabungan(
-      cfg, mesin, kamusPelapis, pegawaiLapangan(semuaPegawai), pegawaiAdmin(semuaPegawai), hariLibur
+      cfg, mesin, kamusPelapis, pegawaiLapangan(semuaPegawai), pegawaiAdmin(semuaPegawai), hariLibur, mutasiList
     );
 
     validasiStruktur_(struktur,mesin,kamusPelapis);

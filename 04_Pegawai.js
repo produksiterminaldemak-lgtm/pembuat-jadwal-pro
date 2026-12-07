@@ -294,3 +294,37 @@ function snapshotRoster(daftarPegawai) {
   });
 }
 
+/**
+ * Baca aturan mutasi/masuk/keluar pertengahan bulan dari sheet Mutasi_Bulan.
+ * Kolom: nip_atau_nama | periode | dari_tgl | sampai_tgl | pindah_ke | keterangan
+ *
+ * @param {string=} periodeTarget misal "2026-11" (opsional: filter per periode)
+ * @return {Object[]}
+ */
+function bacaMutasiBulan(periodeTarget) {
+  const baris = bacaTabel(SHEET.MUTASI_BULAN, { wajib: false });
+  const hasil = [];
+
+  baris.forEach(function (b) {
+    const kunciPeg = teks(b.nip_atau_nama);
+    const periode = teks(b.periode);
+    const dariTgl = Number(b.dari_tgl);
+    const sampaiTgl = Number(b.sampai_tgl);
+    const pindahKe = teksAtas(b.pindah_ke);
+    if (!kunciPeg || !periode || !pindahKe) return;
+    if (periodeTarget && periode !== periodeTarget) return;
+
+    hasil.push({
+      kunciPeg: kunciPeg,
+      periode: periode,
+      dariTgl: dariTgl,
+      sampaiTgl: sampaiTgl,
+      pindahKe: pindahKe,
+      keterangan: teks(b.keterangan),
+      _baris: b._baris
+    });
+  });
+
+  return hasil;
+}
+

@@ -190,7 +190,7 @@ function jumlahBarisPegawai(struktur) {
  * kamus kodenya berbeda: "Libur" di baris regu berarti kode L, di baris
  * admin berarti LB. Tanpa itu, pembacaan balik dari sel jadi ambigu.
  */
-function bangunJadwalGabungan(cfg, mesin, kamusPelapis, perRegu, daftarAdmin, hariLibur) {
+function bangunJadwalGabungan(cfg, mesin, kamusPelapis, perRegu, daftarAdmin, hariLibur, mutasiList) {
   const punyaLapangan = DAFTAR_REGU.some(function (r) { return (perRegu[r] || []).length; });
   const punyaAdmin = daftarAdmin.length > 0;
 
@@ -214,7 +214,7 @@ function bangunJadwalGabungan(cfg, mesin, kamusPelapis, perRegu, daftarAdmin, ha
     });
   }
 
-  return {
+  const struktur = {
     konteks:   'GABUNGAN',
     cfg:       cfg,
     periode:   kodePeriode(cfg),
@@ -222,6 +222,84 @@ function bangunJadwalGabungan(cfg, mesin, kamusPelapis, perRegu, daftarAdmin, ha
     hariLibur: hariLibur,
     grup:      urutkanGrup(semua, cfg.urutanKategori)
   };
+
+  if (mutasiList && mutasiList.length) {
+    terapkanMutasiBulan_(struktur, mesin, kamusPelapis, hariLibur, mutasiList);
+  }
+
+  return struktur;
+}
+
+/**
+ * Terapkan aturan Mutasi_Bulan (masuk/keluar/pindah regu pertengahan tanggal)
+ * langsung ke deret sel pegawai pada periode terkait.
+ */
+function terapkanMutasiBulan_(struktur, mesin, kamusPelapis, hariLibur, mutasiList) {
+  const cfg = struktur.cfg;
+  const periodeAktif = struktur.periode;
+  const kamusShift = mesin.kamusShift;
+
+  // Siapkan deret referensi untuk Admin & setiap Regu A..D (lazy)
+  const cacheDeret = {};
+  function ambilDeretTujuan(targetAtas) {
+    if (cacheDeret[targetAtas]) return cacheDeret[targetAtas];
+    if (targetAtas === 'ADMIN') {
+      const adm = bangunJadwalAdmin(cfg, mesin, kamusPelapis, [{ id: '_TMP_' }], hariLibur);
+      cacheDeret[targetAtas] = adm.grup[0].baris[0].sel;
+      return cacheDeret[targetAtas];
+    }
+    const mRegu = targetAtas.match(/^REGU\s+([ABCD])$/);
+    if (mRegu) {
+      const r = mRegu[1];
+      const perR = {};
+      perR[r] = [{ id: '_TMP_' }];
+      const lap = bangunJadwalLapangan(cfg, mesin, kamusPelapis, perR);
+      cacheDeret[targetAtas] = lap.grup[0].baris[0].sel;
+      return cacheDeret[targetAtas];
+    }
+    return null;
+  }
+
+  const selNonaktif = {
+    kode: KODE_NONAKTIF,
+    pelapis: null,
+    label: LABEL_NONAKTIF,
+    golongan: GOLONGAN.NONAKTIF
+  };
+
+  mutasiList.forEach(function (mut) {
+    if (mut.periode !== periodeAktif) return;
+    if (!Number.isInteger(mut.dariTgl) || !Number.isInteger(mut.sampaiTgl)) return;
+    const dari = Math.max(1, mut.dariTgl);
+    const sampai = Math.min(cfg.jumlahHari, mut.sampaiTgl);
+    if (sampai < dari) return;
+
+    const kunciNorm = mut.kunciPeg.replace(/\s+/g, ' ').trim().toUpperCase();
+
+    struktur.grup.forEach(function (g) {
+      g.baris.forEach(function (b) {
+        const p = b.pegawai;
+        const cocok =
+          teks(p.nip) === mut.kunciPeg ||
+          teks(p.id) === mut.kunciPeg ||
+          teks(p.nama).replace(/\s+/g, ' ').trim().toUpperCase() === kunciNorm;
+        if (!cocok) return;
+
+        if (mut.pindahKe === 'NONAKTIF') {
+          for (let t = dari; t <= sampai; t++) {
+            b.sel[t - 1] = Object.assign({}, selNonaktif);
+          }
+          return;
+        }
+
+        const deretTujuan = ambilDeretTujuan(mut.pindahKe);
+        if (!deretTujuan) return;
+        for (let t = dari; t <= sampai; t++) {
+          b.sel[t - 1] = Object.assign({}, deretTujuan[t - 1]);
+        }
+      });
+    });
+  });
 }
 
 /**

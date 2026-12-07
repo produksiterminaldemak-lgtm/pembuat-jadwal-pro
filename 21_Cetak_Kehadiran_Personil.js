@@ -191,7 +191,7 @@ function rakitHtmlDaftarKehadiranPersonil_(cfg, struktur, daftarPersonil, gridJa
 
       const dataSel = barisGrid[h.tgl];
       const tertulis = (typeof dataSel === 'object' && dataSel !== null) ? dataSel.nilai : teks(dataSel);
-      const r = resolusiSel(tertulis, entry.sel[idxHari].kode, entry.perLabel, kamusPelapis);
+      const r = resolusiSel(tertulis, entry.sel[idxHari].kode, entry.perLabel, kamusPelapis, kamusShift);
       const shiftObj = r.kode ? kamusShift.perKode[r.kode] : null;
       const golongan = r.kode ? golonganEfektif(r.kode, r.pelapis, kamusShift, kamusPelapis) : '';
 
@@ -223,6 +223,9 @@ function rakitHtmlDaftarKehadiranPersonil_(cfg, struktur, daftarPersonil, gridJa
         rowClass = 'libur-row';
       } else if (golongan === GOLONGAN.CUTI_BERSAMA) {
         ketTeks = 'Cuti Bersama';
+        rowClass = 'libur-row';
+      } else if (golongan === GOLONGAN.NONAKTIF) {
+        ketTeks = 'Tidak Aktif';
         rowClass = 'libur-row';
       } else if (golongan === GOLONGAN.LIBUR || !r.kode) {
         ketTeks = 'Libur';

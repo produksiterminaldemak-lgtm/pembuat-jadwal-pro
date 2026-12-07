@@ -237,6 +237,9 @@ function gayaSel(sel, kamusShift, kamusPelapis) {
       font: p ? p.warnaFont : '#4a3800'
     };
   }
+  if (sel.kode === KODE_NONAKTIF) {
+    return { bg: '#f3f4f6', font: '#6b7280' };
+  }
   const item = kamusShift.perKode[sel.kode];
   return {
     bg:   item ? item.warnaBg : '#ffffff',

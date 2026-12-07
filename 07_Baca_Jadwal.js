@@ -77,11 +77,19 @@ function bacaGridJadwal(sheet, jumlahHari, opsi) {
   return peta;
 }
 
-function resolusiSel(tertulis, kodeDasarMesin, perLabel, kamusPelapis) {
+function resolusiSel(tertulis, kodeDasarMesin, perLabel, kamusPelapis, kamusShift) {
   const atas = teksAtas(tertulis);
 
   if (tertulis === '' || tertulis === undefined || tertulis === null) {
     return { kode: null, pelapis: null, status: 'kosong' };
+  }
+
+  if (atas === LABEL_NONAKTIF || atas === KODE_NONAKTIF) {
+    return {
+      kode: KODE_NONAKTIF,
+      pelapis: null,
+      status: kodeDasarMesin === KODE_NONAKTIF ? 'sesuai' : 'diubah_manual'
+    };
   }
 
   // Sel berisi kode pelapis. Shift dasarnya tidak hilang — dihitung ulang
@@ -97,6 +105,20 @@ function resolusiSel(tertulis, kodeDasarMesin, perLabel, kamusPelapis) {
       pelapis: null,
       status:  kodeTertulis === kodeDasarMesin ? 'sesuai' : 'diubah_manual'
     };
+  }
+
+  // Dukungan mutasi lintas konteks (mis. pegawai Admin pindah ke Regu di tengah bulan)
+  if (kamusShift && kamusShift.daftar) {
+    for (let i = 0; i < kamusShift.daftar.length; i++) {
+      const s = kamusShift.daftar[i];
+      if (teksAtas(s.kode) === atas || teksAtas(s.labelSel) === atas) {
+        return {
+          kode: s.kode,
+          pelapis: null,
+          status: s.kode === kodeDasarMesin ? 'sesuai' : 'diubah_manual'
+        };
+      }
+    }
   }
 
   return { kode: null, pelapis: null, status: 'tidak_dikenal' };

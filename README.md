@@ -122,3 +122,19 @@ Salin seluruh file `.js` (sebagai `.gs`) dan `.html` serta `appsscript.json` ke 
 5. **Cetak Rekap & Kehadiran Per Orang**:
    - **`🖨️ 4. Cetak Rekap A4 (PDF)`** untuk rekapitulasi gabungan (Landscape).
    - **`🖨️ 5. Daftar Kehadiran Personil A4 (PDF)`** untuk rincian per personil ber-Kop Surat Resmi (Portrait, 1 halaman per orang).
+
+---
+
+## 🔄 Panduan Mutasi, Pegawai Masuk, & Pegawai Keluar Pertengahan Bulan
+
+Gunakan sheet **`Mutasi_Bulan`** untuk menangani perubahan status atau pindah regu yang terjadi di tengah bulan tanpa perlu mengedit sel jadwal satu per satu:
+
+| NIP atau Nama | Periode | Dari Tgl | Sampai Tgl | Pindah Ke | Keterangan |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| `199...` | `2026-11` | `1` | `15` | `NONAKTIF` | Pegawai baru masuk tanggal 16 |
+| `198...` | `2026-11` | `16` | `30` | `NONAKTIF` | Mutasi keluar / pensiun per 16 |
+| `197...` | `2026-11` | `16` | `30` | `Regu C` | Pindah dari Regu A ke Regu C |
+
+- **`NONAKTIF`**: Pada tanggal tersebut sel otomatis terisi `-`, jam kerja `0`, tidak dihitung hadir/libur, dan tidak ditagih tap mesin di Cek Absensi.
+- **`Regu A`–`D` / `Admin`**: Pada tanggal tersebut mesin otomatis mengambil pola shift dari regu/admin tujuan.
+- Untuk bulan berikutnya, perbarui status permanen pegawai di **`Regu_Mapping`** (`Kategori` atau centang `Aktif`).

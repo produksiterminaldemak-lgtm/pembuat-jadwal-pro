@@ -23,6 +23,7 @@ const SHEET = {
   POLA_SIKLUS:    'Pola_Siklus',
   PEJABAT_CUTI: 'Pejabat_Cuti',
   JANGKAR:        'Jangkar',
+  MUTASI_BULAN:   'Mutasi_Bulan',
   // Perubahan manual disimpan pada lembar kerja.
 };
 
@@ -57,8 +58,12 @@ const GOLONGAN = {
   MASUK:          'MASUK',
   LIBUR:          'LIBUR',
   LIBUR_NASIONAL: 'LIBUR_NASIONAL',
-  CUTI_BERSAMA:   'CUTI_BERSAMA'
+  CUTI_BERSAMA:   'CUTI_BERSAMA',
+  NONAKTIF:       'NONAKTIF'
 };
+
+const KODE_NONAKTIF = 'NA';
+const LABEL_NONAKTIF = '-';
 
 const HITUNG_PELAPIS = {
   IKUT_DASAR:  'IKUT_DASAR',
