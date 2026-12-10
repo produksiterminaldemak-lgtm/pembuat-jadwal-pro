@@ -10,75 +10,72 @@
  */
 
 function cetakDaftarKehadiranPersonil() {
-  try {
-    const paket = muatJadwalTersimpan_();
-    const cfg = paket.cfg;
-    const mesin = paket.mesin;
-    const kamusPelapis = paket.kamusPelapis;
-    const struktur = paket.struktur;
-    const sheetJadwal = paket.sheet;
+  bukaDialogCetakAsync_('PERSONIL', 'Daftar Kehadiran Personil A4', 440);
+}
 
-    const gridJadwal = bacaGridJadwal(sheetJadwal, cfg.jumlahHari, { bacaNote: false });
-    const matriksRekap = muatMatriksDetailDariSheetRekap_(cfg);
-    const kamusShift = mesin.kamusShift;
+function siapkanPayloadCetakPersonil_() {
+  const paket = muatJadwalTersimpan_();
+  const cfg = paket.cfg;
+  const mesin = paket.mesin;
+  const kamusPelapis = paket.kamusPelapis;
+  const struktur = paket.struktur;
+  const sheetJadwal = paket.sheet;
 
-    const daftarPersonil = [];
-    struktur.grup.forEach(function (grup) {
-      const perLabel = petaLabelKonteks(kamusShift, grup.konteks);
-      grup.baris.forEach(function (item) {
-        daftarPersonil.push({
-          pegawai: item.pegawai,
-          konteks: grup.konteks,
-          kategori: grup.label,
-          sel: item.sel,
-          perLabel: perLabel
-        });
+  const gridJadwal = bacaGridJadwal(sheetJadwal, cfg.jumlahHari, { bacaNote: false });
+  const matriksRekap = muatMatriksDetailDariSheetRekap_(cfg);
+  const kamusShift = mesin.kamusShift;
+
+  const daftarPersonil = [];
+  struktur.grup.forEach(function (grup) {
+    const perLabel = petaLabelKonteks(kamusShift, grup.konteks);
+    grup.baris.forEach(function (item) {
+      daftarPersonil.push({
+        pegawai: item.pegawai,
+        konteks: grup.konteks,
+        kategori: grup.label,
+        sel: item.sel,
+        perLabel: perLabel
       });
     });
+  });
 
-    if (!daftarPersonil.length) {
-      pesan('Data kosong', 'Tidak ada pegawai untuk dicetak.');
-      return;
-    }
-
-    const html = rakitHtmlDaftarKehadiranPersonil_(
-      cfg,
-      struktur,
-      daftarPersonil,
-      gridJadwal,
-      matriksRekap,
-      kamusShift,
-      kamusPelapis
-    );
-
-    const namaBerkas = 'Daftar Kehadiran Personil ' + cfg.bulan + ' ' + cfg.tahun + '.html';
-    const ringkas = daftarPersonil.length + ' personil (1 halaman A4 Portrait per personil)';
-    const peringatan = matriksRekap.tersedia
-      ? ''
-      : '<b>Data absensi mesin belum dimuat</b><br>' +
-        'Sheet <code>' + escapeHtml(namaSheetRekap(cfg)) + '</code> belum dibuat atau belum memakai log mesin. ' +
-        'Kolom Jam Datang/Pulang tampil <code>-</code>; jalankan menu <b>3. Rekap Hari &amp; Jam Kerja</b> dengan file .txt untuk mengisi jam otomatis.';
-
-    const langkah =
-      '<li>Klik <b>Simpan sebagai HTML</b> — berkas <code>' + escapeHtml(namaBerkas) + '</code> akan tersimpan</li>' +
-      '<li>Buka berkasnya di Chrome, lalu tekan Ctrl+P atau Cmd+P</li>' +
-      '<li>Pilih <b>Portrait</b>, kertas <b>A4</b>, dan aktifkan <b>Background graphics</b></li>';
-
-    tampilkanDialogCetakUmum_({
-      judulDialog: 'Daftar Kehadiran Personil A4',
-      periodeLabel: cfg.bulan + ' ' + cfg.tahun,
-      jumlahPegawai: daftarPersonil.length,
-      ringkasHtml: ringkas,
-      peringatanHtml: peringatan,
-      langkahHtml: langkah,
-      catatanCetak: 'Setiap 1 personil otomatis terpisah di 1 halaman A4 tersendiri.',
-      namaBerkas: namaBerkas,
-      html: html,
-      tinggi: 610
-    });
-  } catch (e) {
-    pesan('Error', e.message);
+  if (!daftarPersonil.length) {
+    throw new Error('Tidak ada pegawai untuk dicetak.');
   }
+
+  const html = rakitHtmlDaftarKehadiranPersonil_(
+    cfg,
+    struktur,
+    daftarPersonil,
+    gridJadwal,
+    matriksRekap,
+    kamusShift,
+    kamusPelapis
+  );
+
+  const namaBerkas = 'Daftar Kehadiran Personil ' + cfg.bulan + ' ' + cfg.tahun + '.html';
+  const ringkas = daftarPersonil.length + ' personil (1 halaman A4 Portrait per personil)';
+  const peringatan = matriksRekap.tersedia
+    ? ''
+    : '<b>Data absensi mesin belum dimuat</b><br>' +
+      'Sheet <code>' + escapeHtml(namaSheetRekap(cfg)) + '</code> belum dibuat atau belum memakai log mesin. ' +
+      'Kolom Jam Datang/Pulang tampil <code>-</code>; jalankan menu <b>3. Rekap Hari &amp; Jam Kerja</b> dengan file .txt untuk mengisi jam otomatis.';
+
+  const langkah =
+    '<li>Klik <b>Buka di Tab Baru</b> atau <b>Simpan sebagai HTML</b></li>' +
+    '<li>Tekan <b>Ctrl+P</b> atau <b>Cmd+P</b> di browser</li>' +
+    '<li>Pilih <b>Portrait</b>, kertas <b>A4</b>, dan aktifkan <b>Background graphics</b></li>';
+
+  return {
+    periodeLabel: cfg.bulan + ' ' + cfg.tahun,
+    jumlahPegawai: daftarPersonil.length,
+    ringkasHtml: ringkas,
+    peringatanHtml: peringatan,
+    langkahHtml: langkah,
+    catatanCetak: 'Setiap 1 personil otomatis terpisah di 1 halaman A4 tersendiri.',
+    namaBerkas: namaBerkas,
+    html: html
+  };
 }
 
 /**
@@ -292,7 +289,7 @@ function rakitHtmlDaftarKehadiranPersonil_(cfg, struktur, daftarPersonil, gridJa
 
     return (
       '<section class="personil-page' + (isLast ? ' last-personil' : '') + '">' +
-        '<div class="kop-wrap"><img src="' + kopSrc + '" class="kop-img" alt="Kop Surat Kementerian Perhubungan"></div>' +
+        '<div class="kop-wrap"><img class="kop-img" alt="Kop Surat Kementerian Perhubungan"></div>' +
         '<div class="doc-title">DAFTAR KEHADIRAN PERSONIL</div>' +
         '<table class="meta-table">' +
           '<tr><td class="lbl">Nama Lengkap</td><td class="sep">:</td><td><b>' + escapeHtml(p.nama) + '</b></td></tr>' +
@@ -318,11 +315,17 @@ function rakitHtmlDaftarKehadiranPersonil_(cfg, struktur, daftarPersonil, gridJa
     );
   }).join('');
 
+  const scriptKop =
+    '<script>' +
+    '(function(){var s=' + JSON.stringify(kopSrc) + ';' +
+    'document.querySelectorAll("img.kop-img").forEach(function(el){el.src=s;});})();' +
+    '</script>';
+
   return (
     '<!doctype html><html lang="id"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>Daftar Kehadiran Personil - ' + escapeHtml(cfg.bulan + ' ' + cfg.tahun) + '</title>' +
     '<style>' + css + '</style></head>' +
-    '<body><div class="sheet">' + pages + '</div></body></html>'
+    '<body><div class="sheet">' + pages + '</div>' + scriptKop + '</body></html>'
   );
 }

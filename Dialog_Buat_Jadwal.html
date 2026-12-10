@@ -4,68 +4,135 @@
   <base target="_top">
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { margin: 0; padding: 16px 18px; color: #1f2937; background: #ffffff; }
-    .sub { font-size: 12.5px; color: #4b5563; margin: 0 0 14px; line-height: 1.45; }
-    .field { margin-bottom: 12px; }
+    body { margin: 0; padding: 14px 16px; color: #1f2937; background: #ffffff; font-size: 13px; }
+    .loading { text-align: center; padding: 48px 16px; color: #4b5563; }
+    .spinner {
+      width: 28px; height: 28px; border: 3px solid #dbeafe; border-top-color: #1d4ed8;
+      border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .sub { font-size: 12.5px; color: #4b5563; margin: 0 0 12px; line-height: 1.45; }
+    .field { margin-bottom: 11px; }
     label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
     select, input[type="number"], input[type="date"] {
       width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px;
-      font-size: 13.5px; background: #fff;
+      font-size: 13px; background: #fff;
     }
     select:focus, input:focus { outline: none; border-color: #1d4ed8; box-shadow: 0 0 0 2px rgba(29,78,216,.15); }
     .hint { font-size: 11px; color: #6b7280; margin-top: 3px; }
-    .err {
-      display: none; margin-top: 10px; padding: 8px 10px; border-radius: 6px;
-      background: #fef2f2; color: #991b1b; font-size: 12px; border: 1px solid #fecaca;
-    }
-    .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
-    button {
-      padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none;
-    }
+    .item { padding: 9px 11px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid #cbd5e1; background: #f8fafc; font-size: 12.5px; }
+    .ok { border-color: #16a34a; background: #f0fdf4; }
+    .wrn { border-color: #f59e0b; background: #fffbeb; }
+    .err { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .lok { color: #64748b; font-size: 11px; display: block; margin-top: 3px; }
+    .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+    button { padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; }
     .btn-cancel { background: #f3f4f6; color: #374151; }
     .btn-cancel:hover { background: #e5e7eb; }
-    .btn-primary { background: #1d4ed8; color: #ffffff; }
+    .btn-primary { background: #17365d; color: #ffffff; }
     .btn-primary:hover { background: #1e40af; }
-    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <p class="sub">
-    Pilih periode jadwal yang ingin dibuat atau diperbarui. Pengaturan di sheet <b>Config</b> akan otomatis disesuaikan.
-  </p>
-
-  <div class="field">
-    <label for="bulan">Bulan Jadwal</label>
-    <select id="bulan">
-      <? for (var i = 0; i < daftarBulan.length; i++) { ?>
-        <option value="<?= daftarBulan[i] ?>" <?= daftarBulan[i] === bulan ? 'selected' : '' ?>>
-          <?= daftarBulan[i] ?>
-        </option>
-      <? } ?>
-    </select>
+  <div id="loadingBox" class="loading">
+    <div class="spinner"></div>
+    <div style="font-weight:600;color:#17365d;">Memuat konfigurasi periode...</div>
   </div>
 
-  <div class="field">
-    <label for="tahun">Tahun</label>
-    <input type="number" id="tahun" min="2020" max="2100" value="<?= tahun ?>">
+  <div id="formBox" style="display:none;">
+    <p class="sub">
+      Pilih periode jadwal yang ingin dibuat atau diperbarui. Pengaturan di sheet <b>🏠 Beranda</b> akan disesuaikan otomatis.
+    </p>
+
+    <div class="field">
+      <label for="bulan">Bulan Jadwal</label>
+      <select id="bulan" onchange="cekSheetAda()"></select>
+    </div>
+
+    <div class="field">
+      <label for="tahun">Tahun</label>
+      <input type="number" id="tahun" min="2020" max="2100" oninput="cekSheetAda()">
+    </div>
+
+    <div class="field">
+      <label for="ditetapkan">Tanggal Penetapan (di atas tanda tangan)</label>
+      <input type="date" id="ditetapkan">
+      <div class="hint">Opsional — biarkan jika tanggal penetapan sudah sesuai.</div>
+    </div>
+
+    <div id="infoTimpa" class="item wrn" style="display:none;"></div>
+    <div id="errBox" class="item err" style="display:none;"></div>
+
+    <div class="actions">
+      <button type="button" class="btn-cancel" id="btnBatal" onclick="google.script.host.close()">Batal</button>
+      <button type="button" id="btnSubmit" class="btn-primary" onclick="kirim()">✨ Buat / Perbarui Jadwal</button>
+    </div>
   </div>
 
-  <div class="field">
-    <label for="ditetapkan">Tanggal Penetapan (di atas tanda tangan)</label>
-    <input type="date" id="ditetapkan" value="<?= ditetapkanIso ?>">
-    <div class="hint">Opsional — biarkan jika tanggal penetapan di Config sudah sesuai.</div>
-  </div>
-
-  <div id="errBox" class="err"></div>
-
-  <div class="actions">
-    <button type="button" class="btn-cancel" onclick="google.script.host.close()">Batal</button>
-    <button type="button" id="btnSubmit" class="btn-primary" onclick="kirim()">✨ Buat / Perbarui Jadwal</button>
+  <div id="hasilBox" style="display:none;">
+    <div id="hasilIsi"></div>
+    <div class="actions">
+      <button type="button" class="btn-primary" onclick="google.script.host.close()">Selesai &amp; Tutup</button>
+    </div>
   </div>
 
   <script>
+    var DAFTAR_BULAN = [];
+    var SHEET_ADA = {};
+
+    function namaTarget() {
+      var b = document.getElementById('bulan').value;
+      var t = document.getElementById('tahun').value;
+      var idx = DAFTAR_BULAN.indexOf(b) + 1;
+      if (idx < 1 || !t) return '';
+      return 'Jadwal-' + t + '-' + (idx < 10 ? '0' + idx : idx);
+    }
+
+    function cekSheetAda() {
+      var nm = namaTarget();
+      var box = document.getElementById('infoTimpa');
+      if (nm && SHEET_ADA[nm]) {
+        box.innerHTML = '<b>Sheet <code>' + nm + '</code> sudah ada.</b><br>Jika dilanjutkan, salinan lama otomatis diamankan dengan awalan <code>_ARSIP-' + nm + '</code>.';
+        box.style.display = 'block';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function init() {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          DAFTAR_BULAN = res.daftarBulan || [];
+          SHEET_ADA = res.sheetAda || {};
+          var sel = document.getElementById('bulan');
+          sel.innerHTML = '';
+          DAFTAR_BULAN.forEach(function (b) {
+            var opt = document.createElement('option');
+            opt.value = b;
+            opt.textContent = b;
+            if (b === res.bulan) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          document.getElementById('tahun').value = res.tahun || new Date().getFullYear();
+          document.getElementById('ditetapkan').value = res.ditetapkanIso || '';
+          cekSheetAda();
+          document.getElementById('loadingBox').style.display = 'none';
+          document.getElementById('formBox').style.display = 'block';
+        })
+        .withFailureHandler(function (e) {
+          document.getElementById('loadingBox').style.display = 'none';
+          document.getElementById('formBox').style.display = 'block';
+          var err = document.getElementById('errBox');
+          err.textContent = (e && e.message) ? e.message : String(e);
+          err.style.display = 'block';
+        })
+        .ambilInfoAwalBuatJadwal();
+    }
+
     function kirim() {
       var btn = document.getElementById('btnSubmit');
+      var btl = document.getElementById('btnBatal');
       var err = document.getElementById('errBox');
       err.style.display = 'none';
 
@@ -82,22 +149,26 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'Sedang membuat jadwal...';
+      btl.disabled = true;
+      btn.textContent = '⏳ Sedang menyusun jadwal...';
 
       google.script.run
-        .withSuccessHandler(function () {
-          // generateJadwal() membuka dialog hasil sendiri jika sukses;
-          // jika tidak, tutup dialog ini dengan aman.
-          google.script.host.close();
+        .withSuccessHandler(function (res) {
+          document.getElementById('formBox').style.display = 'none';
+          document.getElementById('hasilIsi').innerHTML = (res && res.laporanHtml) ? res.laporanHtml : '<div class="item ok">Jadwal berhasil dibuat.</div>';
+          document.getElementById('hasilBox').style.display = 'block';
         })
         .withFailureHandler(function (e) {
           btn.disabled = false;
+          btl.disabled = false;
           btn.textContent = '✨ Buat / Perbarui Jadwal';
           err.textContent = (e && e.message) ? e.message : 'Terjadi kesalahan saat memproses jadwal.';
           err.style.display = 'block';
         })
         .prosesBuatJadwalCepat(payload);
     }
+
+    init();
   </script>
 </body>
 </html>

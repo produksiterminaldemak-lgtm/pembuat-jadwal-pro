@@ -452,19 +452,22 @@ function rapikanSheetOutput(sheet) {
   try { sheet.setHiddenGridlines(true); } catch (e) { /* diabaikan */ }
 }
 
-function siapkanSheetOutput(namaSheet) {
+function siapkanSheetOutput(namaSheet, opsi) {
+  opsi = opsi || {};
   const ss = ambilSpreadsheet();
   const lama = ss.getSheetByName(namaSheet);
 
   if (lama) {
-    const ui = SpreadsheetApp.getUi();
-    const jawab = ui.alert(
-      'Sheet sudah ada',
-      'Sheet "' + namaSheet + '" sudah ada dan akan ditimpa.\n\n' +
-      'Salinan lama akan disimpan otomatis dengan awalan _ARSIP.\n\nLanjutkan?',
-      ui.ButtonSet.YES_NO
-    );
-    if (jawab !== ui.Button.YES) return null;
+    if (!opsi.tanpaAlert) {
+      const ui = SpreadsheetApp.getUi();
+      const jawab = ui.alert(
+        'Sheet sudah ada',
+        'Sheet "' + namaSheet + '" sudah ada dan akan ditimpa.\n\n' +
+        'Salinan lama akan disimpan otomatis dengan awalan _ARSIP.\n\nLanjutkan?',
+        ui.ButtonSet.YES_NO
+      );
+      if (jawab !== ui.Button.YES) return null;
+    }
     const suffix=Utilities.formatDate(new Date(),zonaSkrip(),'yyyyMMdd-HHmmss')+'-'+Utilities.getUuid().slice(0,6);
     lama.setName(('_ARSIP-'+namaSheet+'-'+suffix).slice(0,99));
   }

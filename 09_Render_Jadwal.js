@@ -9,21 +9,25 @@
  */
 
 function bukaDialogBuatJadwal() {
-  try {
-    const cfg = bacaConfig();
-    const template = HtmlService.createTemplateFromFile('Dialog_Buat_Jadwal');
-    template.daftarBulan = BULAN_INDO;
-    template.bulan = cfg.bulan;
-    template.tahun = cfg.tahun;
-    template.ditetapkanIso = cfg.ditetapkanTgl ? keIso(cfg.ditetapkanTgl) : '';
+  SpreadsheetApp.getUi().showModalDialog(
+    HtmlService.createHtmlOutputFromFile('Dialog_Buat_Jadwal').setWidth(460).setHeight(430),
+    'Buat / Perbarui Jadwal v' + VERSI_APLIKASI
+  );
+}
 
-    SpreadsheetApp.getUi().showModalDialog(
-      template.evaluate().setWidth(430).setHeight(370),
-      'Buat / Perbarui Jadwal v' + VERSI_APLIKASI
-    );
-  } catch (e) {
-    pesan('Error', e.message);
-  }
+function ambilInfoAwalBuatJadwal() {
+  const cfg = bacaConfig();
+  const semuaSheet = {};
+  ambilSpreadsheet().getSheets().forEach(function (s) {
+    semuaSheet[s.getName()] = true;
+  });
+  return {
+    daftarBulan: BULAN_INDO,
+    bulan: cfg.bulan,
+    tahun: cfg.tahun,
+    ditetapkanIso: cfg.ditetapkanTgl ? keIso(cfg.ditetapkanTgl) : '',
+    sheetAda: semuaSheet
+  };
 }
 
 function prosesBuatJadwalCepat(payload) {
@@ -46,7 +50,7 @@ function prosesBuatJadwalCepat(payload) {
   }
 
   simpanConfigKunci_(update);
-  generateJadwal();
+  return jalankanGenerateJadwalInti_({ dariDialogAsync: true });
 }
 
 function simpanConfigKunci_(petaNilai) {
@@ -78,40 +82,51 @@ function simpanConfigKunci_(petaNilai) {
 
 function generateJadwal() {
   try {
-    const cfg = bacaConfig();
-    const mesin = muatMesinJadwal();
-
-    if (mesin.masalah.length) {
-      pesan('Data belum siap', mesin.masalah.join('\n\n') + '\n\nJalankan Preflight untuk rinciannya.');
-      return;
+    const res = jalankanGenerateJadwalInti_({ dariDialogAsync: false });
+    if (res && res.laporanHtml) {
+      tampilkanLaporan('Jadwal ' + res.periodeLabel, res.laporanHtml);
     }
-
-    const kamusPelapis = bacaKodePelapis();
-    const hariLibur = bacaHariLibur(cfg.indexBulan, cfg.tahun);
-    const semuaPegawai = bacaPegawai();
-    const mutasiList = bacaMutasiBulan(kodePeriode(cfg));
-
-    const struktur = bangunJadwalGabungan(
-      cfg, mesin, kamusPelapis, pegawaiLapangan(semuaPegawai), pegawaiAdmin(semuaPegawai), hariLibur, mutasiList
-    );
-
-    validasiStruktur_(struktur,mesin,kamusPelapis);
-    const namaSheet = namaSheetJadwal(cfg);
-    const sheet = siapkanSheetOutput(namaSheet);
-    if (!sheet) return;
-
-    try {
-      gambarJadwal(sheet, struktur, mesin, kamusPelapis, cfg);
-    } finally {
-      rapikanSheetOutput(sheet);
-    }
-
-    sheet.activate();
-    laporkanHasilGenerate(cfg, struktur, mesin, namaSheet);
-
   } catch (e) {
     pesan('Error', e.message);
   }
+}
+
+function jalankanGenerateJadwalInti_(opsi) {
+  opsi = opsi || {};
+  const cfg = bacaConfig();
+  const mesin = muatMesinJadwal();
+
+  if (mesin.masalah.length) {
+    throw new Error(mesin.masalah.join('\n\n') + '\n\nJalankan Preflight untuk rinciannya.');
+  }
+
+  const kamusPelapis = bacaKodePelapis();
+  const hariLibur = bacaHariLibur(cfg.indexBulan, cfg.tahun);
+  const semuaPegawai = bacaPegawai();
+  const mutasiList = bacaMutasiBulan(kodePeriode(cfg));
+
+  const struktur = bangunJadwalGabungan(
+    cfg, mesin, kamusPelapis, pegawaiLapangan(semuaPegawai), pegawaiAdmin(semuaPegawai), hariLibur, mutasiList
+  );
+
+  validasiStruktur_(struktur, mesin, kamusPelapis);
+  const namaSheet = namaSheetJadwal(cfg);
+  const sheet = siapkanSheetOutput(namaSheet, { tanpaAlert: !!opsi.dariDialogAsync });
+  if (!sheet) return null;
+
+  try {
+    gambarJadwal(sheet, struktur, mesin, kamusPelapis, cfg);
+  } finally {
+    rapikanSheetOutput(sheet);
+  }
+
+  sheet.activate();
+  return {
+    ok: true,
+    namaSheet: namaSheet,
+    periodeLabel: cfg.bulan + ' ' + cfg.tahun,
+    laporanHtml: rakitLaporanHasilGenerateHtml_(cfg, struktur, mesin, namaSheet)
+  };
 }
 
 // ------------------------------------------------------------------
@@ -225,7 +240,7 @@ function tulisSatuDaftarLibur(sheet, baris, judul, daftar) {
 // LAPORAN
 // ------------------------------------------------------------------
 
-function laporkanHasilGenerate(cfg, struktur, mesin, namaSheet) {
+function rakitLaporanHasilGenerateHtml_(cfg, struktur, mesin, namaSheet) {
   const perKategori = struktur.grup.map(function (g) {
     return g.label + ' (' + g.baris.length + ')';
   }).join(' &rarr; ');
@@ -243,23 +258,22 @@ function laporkanHasilGenerate(cfg, struktur, mesin, namaSheet) {
     'Tanggal 1 ' + BULAN_INDO[bulanDepan.getMonth()] + ' ' + bulanDepan.getFullYear() + ': ' + sambungan +
     '<span class="lok">Dihitung otomatis dari jangkar.</span></div>' +
     '<div class="item wrn"><b>Sheet ini lembar kerja, bukan dokumen resmi.</b><br>' +
-    'Isi WFH atau tukar dinas langsung di selnya, lalu buat dokumen cetaknya lewat ' +
-    'menu <b>Dokumen Cetak A4 (HTML)</b>.</div>';
+    'Isi WFH, DL, Cuti, atau tukar dinas langsung di selnya, lalu buat dokumen cetaknya lewat ' +
+    'menu <b>2. Cetak Jadwal A4 (PDF)</b>.</div>';
 
   if (!cfg.ditetapkanTgl) {
     html += '<div class="item err"><b>Tanggal penetapan belum diisi</b><br>' +
-            'Sheet Config, kunci <code>ditetapkan_tgl</code>. Kalau dibiarkan kosong, ' +
+            'Sheet Beranda, kunci <code>ditetapkan_tgl</code>. Kalau dibiarkan kosong, ' +
             'dokumen cetak akan memakai tanggal 1 ' + cfg.bulan + ' ' + cfg.tahun + '.</div>';
   }
 
   const sisa = bersihkanSheetLama(cfg);
   if (sisa.length) {
     html += '<div class="item wrn"><b>Sheet versi lama masih ada</b><br>' +
-            sisa.join(', ') + '<span class="lok">Keduanya memuat blok tanda tangan yang bukan ' +
-            'dokumen resmi. Sebaiknya dihapus agar tidak tercetak keliru.</span></div>';
+            sisa.join(', ') + '<span class="lok">Sebaiknya dihapus agar tidak tercetak keliru.</span></div>';
   }
 
-  tampilkanLaporan('Jadwal ' + cfg.bulan + ' ' + cfg.tahun, html);
+  return html;
 }
 
 /** Deteksi sisa sheet Regu-* dan Admin-* dari versi sebelumnya. */

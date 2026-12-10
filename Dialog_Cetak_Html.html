@@ -3,74 +3,205 @@
 <head>
   <base target="_top">
   <style>
-    body { font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 12px; color: #1f2933; margin: 0; }
-    textarea { width: 100%; height: 185px; font: 10px/1.4 "Roboto Mono", monospace; border: 1px solid #cbd3da; border-radius: 5px; padding: 8px; box-sizing: border-box; white-space: pre; }
-    button { background: #1f2933; color: #fff; border: 0; border-radius: 5px; padding: 9px 16px; font-size: 13px; cursor: pointer; margin-top: 8px; margin-right: 6px; }
-    button:hover { background: #3b4754; }
-    button.alt { background: #5b6b7b; }
-    .item { padding: 8px 10px; margin-bottom: 6px; border-radius: 5px; border-left: 4px solid #ccc; background: #f7f9fb; }
-    .ok { border-color: #2e7d32; }
-    .wrn { border-color: #f9a825; background: #fffdf3; }
-    .lok { color: #6b7785; font-size: 11px; display: block; margin-top: 3px; }
-    ol { margin: 6px 0 0; padding-left: 18px; font-size: 12px; }
-    li { margin-bottom: 3px; }
-    code { background: #eef2f6; padding: 1px 4px; border-radius: 3px; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { font-size: 13px; line-height: 1.5; padding: 14px 16px; color: #1f2937; margin: 0; background: #ffffff; }
+    .loading-box { text-align: center; padding: 48px 20px; color: #374151; }
+    .spinner {
+      width: 32px; height: 32px; border: 3px solid #dbeafe; border-top-color: #1d4ed8;
+      border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .item { padding: 10px 12px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid #cbd5e1; background: #f8fafc; }
+    .ok { border-color: #16a34a; background: #f0fdf4; }
+    .wrn { border-color: #f59e0b; background: #fffbeb; }
+    .err { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .lok { color: #64748b; font-size: 11.5px; display: block; margin-top: 3px; }
+    ol { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; }
+    li { margin-bottom: 4px; }
+    code { background: #e2e8f0; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+    .file-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px;
+      background: #f8fafc; margin: 10px 0;
+    }
+    .file-name { font-weight: 700; color: #17365d; font-size: 13px; }
+    .file-size { font-size: 11.5px; color: #64748b; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+    button {
+      border: 0; border-radius: 6px; padding: 9px 15px; font-size: 13px;
+      font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: #17365d; color: #ffffff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-open { background: #2563eb; color: #ffffff; }
+    .btn-open:hover { background: #1d4ed8; }
+    .btn-alt { background: #e5e7eb; color: #374151; }
+    .btn-alt:hover { background: #d1d5db; }
+    #status { font-size: 12px; color: #166534; font-weight: 600; margin-left: 4px; }
   </style>
 </head>
 <body>
-  <div class="item ok">
-    <b><?= periodeLabel ?></b> — <?= jumlahPegawai ?> pegawai
-    <span class="lok">Urutan kelompok: <?!= ringkasHtml ?></span>
+  <div id="loadingArea" class="loading-box">
+    <div class="spinner"></div>
+    <div style="font-weight:700;font-size:14px;color:#17365d;">Merakit Dokumen Cetak A4...</div>
+    <div style="font-size:12px;color:#64748b;margin-top:4px;">Mohon tunggu sebentar, sedang membaca jadwal &amp; menyusun halaman.</div>
   </div>
 
-  <? if (peringatanHtml) { ?>
-    <div class="item wrn"><?!= peringatanHtml ?></div>
-  <? } ?>
-
-  <div class="item wrn">
-    <b>Cara mencetak</b>
-    <ol><?!= langkahHtml ?></ol>
-    <? if (catatanCetak) { ?>
-      <span class="lok"><?= catatanCetak ?></span>
-    <? } ?>
+  <div id="errorArea" style="display:none;">
+    <div id="errorMsg" class="item err"></div>
+    <div class="actions">
+      <button class="btn-alt" onclick="google.script.host.close()">Tutup</button>
+      <button class="btn-primary" onclick="muat()">Coba Lagi</button>
+    </div>
   </div>
 
-  <textarea id="isi" readonly><?= html ?></textarea>
-  <button onclick="simpan()">Simpan sebagai HTML</button>
-  <button class="alt" onclick="salin()">Salin manual</button>
-  <span id="status" class="lok" style="display:inline"></span>
+  <div id="contentArea" style="display:none;">
+    <div class="item ok">
+      <b id="periodeLabel"></b> — <span id="jumlahPegawai"></span> pegawai
+      <span id="ringkasHtml" class="lok"></span>
+    </div>
+
+    <div id="peringatanBox" class="item wrn" style="display:none;"></div>
+
+    <div class="item wrn">
+      <b>Cara mencetak ke PDF A4</b>
+      <ol id="langkahHtml"></ol>
+      <span id="catatanCetak" class="lok"></span>
+    </div>
+
+    <div class="file-card">
+      <div>
+        <div id="namaBerkasLabel" class="file-name"></div>
+        <div id="ukuranBerkasLabel" class="file-size"></div>
+      </div>
+      <span style="font-size:18px;">📄</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" onclick="simpan()">⬇️ Simpan sebagai HTML</button>
+      <button class="btn-open" onclick="bukaTabBaru()">🖨️ Buka di Tab Baru</button>
+      <button class="btn-alt" onclick="salin()">📋 Salin HTML</button>
+      <span id="status"></span>
+    </div>
+  </div>
 
   <script>
-    var NAMA_BERKAS = <?!= JSON.stringify(namaBerkas) ?>;
+    var JENIS_CETAK = <?!= JSON.stringify(jenisCetak) ?>;
+    var DOKUMEN_HTML = '';
+    var NAMA_BERKAS = 'dokumen.html';
+
+    function muat() {
+      document.getElementById('loadingArea').style.display = 'block';
+      document.getElementById('errorArea').style.display = 'none';
+      document.getElementById('contentArea').style.display = 'none';
+
+      google.script.run
+        .withSuccessHandler(tampilkan)
+        .withFailureHandler(function (e) {
+          document.getElementById('loadingArea').style.display = 'none';
+          document.getElementById('errorMsg').innerHTML =
+            '<b>Gagal menyiapkan dokumen</b><br>' + ((e && e.message) ? e.message : String(e));
+          document.getElementById('errorArea').style.display = 'block';
+        })
+        .muatDokumenCetakAsync(JENIS_CETAK);
+    }
+
+    function tampilkan(res) {
+      DOKUMEN_HTML = res.html || '';
+      NAMA_BERKAS = res.namaBerkas || 'dokumen.html';
+
+      document.getElementById('periodeLabel').textContent = res.periodeLabel || '';
+      document.getElementById('jumlahPegawai').textContent = res.jumlahPegawai || 0;
+      document.getElementById('ringkasHtml').innerHTML = 'Urutan kelompok: ' + (res.ringkasHtml || '');
+
+      var pBox = document.getElementById('peringatanBox');
+      if (res.peringatanHtml) {
+        pBox.innerHTML = res.peringatanHtml;
+        pBox.style.display = 'block';
+      } else {
+        pBox.style.display = 'none';
+      }
+
+      document.getElementById('langkahHtml').innerHTML = res.langkahHtml || '';
+      var cat = document.getElementById('catatanCetak');
+      cat.textContent = res.catatanCetak || '';
+      cat.style.display = res.catatanCetak ? 'block' : 'none';
+
+      document.getElementById('namaBerkasLabel').textContent = NAMA_BERKAS;
+      var kb = Math.max(1, Math.round(DOKUMEN_HTML.length / 1024));
+      document.getElementById('ukuranBerkasLabel').textContent = 'Siap diunduh (' + kb + ' KB)';
+
+      document.getElementById('loadingArea').style.display = 'none';
+      document.getElementById('contentArea').style.display = 'block';
+    }
+
+    function buatBlobUrl() {
+      var blob = new Blob(['\uFEFF' + DOKUMEN_HTML], { type: 'text/html;charset=utf-8' });
+      return URL.createObjectURL(blob);
+    }
+
     function simpan() {
       var s = document.getElementById('status');
-      var teks = document.getElementById('isi').value;
       try {
-        var blob = new Blob(['\uFEFF' + teks], { type: 'text/html;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
+        var url = buatBlobUrl();
         var a = document.createElement('a');
         a.href = url;
         a.download = NAMA_BERKAS;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-        s.textContent = 'Berkas disimpan: ' + NAMA_BERKAS;
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        s.textContent = '✅ Tersimpan: ' + NAMA_BERKAS;
       } catch (e) {
-        s.textContent = 'Gagal menyimpan: ' + (e && e.message ? e.message : e) + ' — pakai Salin manual.';
+        s.textContent = 'Gagal menyimpan — gunakan Salin HTML.';
       }
     }
+
+    function bukaTabBaru() {
+      var s = document.getElementById('status');
+      try {
+        var url = buatBlobUrl();
+        var win = window.open(url, '_blank');
+        if (!win) {
+          simpan();
+          return;
+        }
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        s.textContent = '✅ Dibuka di tab baru.';
+      } catch (e) {
+        simpan();
+      }
+    }
+
     function salin() {
-      var t = document.getElementById('isi');
-      t.focus();
-      t.select();
+      var s = document.getElementById('status');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(DOKUMEN_HTML).then(function () {
+          s.textContent = '✅ HTML tersalin ke clipboard.';
+        }).catch(salinFallback);
+      } else {
+        salinFallback();
+      }
+    }
+
+    function salinFallback() {
+      var s = document.getElementById('status');
+      var ta = document.createElement('textarea');
+      ta.value = DOKUMEN_HTML;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
       try {
         document.execCommand('copy');
-        document.getElementById('status').textContent = 'Tersalin.';
+        s.textContent = '✅ HTML tersalin.';
       } catch (e) {
-        document.getElementById('status').textContent = 'Tekan Ctrl+C / Cmd+C.';
+        s.textContent = 'Gagal menyalin otomatis.';
       }
+      document.body.removeChild(ta);
     }
+
+    muat();
   </script>
 </body>
 </html>

@@ -6,12 +6,35 @@
 
 function bukaFormulirCuti() {
   try {
-    const template = HtmlService.createTemplateFromFile('Formulir_Cuti');
-    template.pegawaiJson = JSON.stringify(daftarPegawaiCuti()).replace(/</g, '\\u003c');
-    SpreadsheetApp.getUi().showModalDialog(template.evaluate().setWidth(1180).setHeight(800), 'Dokumen Cuti');
-  } catch (e) { 
-    pesan('Formulir Cuti', e.message); 
+    const html = HtmlService.createHtmlOutputFromFile('Formulir_Cuti')
+      .setWidth(1180)
+      .setHeight(800);
+    SpreadsheetApp.getUi().showModalDialog(html, 'Dokumen Cuti');
+  } catch (e) {
+    pesan('Formulir Cuti', e.message);
   }
+}
+
+function ambilInfoAwalCutiAsync() {
+  const daftarPegawai = daftarPegawaiCuti();
+  const target = daftarPegawai.find(function (p) { return p.jabatan === 'Pengawas Satuan Pelayanan'; })
+    || daftarPegawai[0]
+    || null;
+  let profilAwal = null;
+  let profilError = '';
+  if (target) {
+    try {
+      profilAwal = ambilProfilCuti(target.id);
+    } catch (e) {
+      profilError = e && e.message ? e.message : String(e);
+    }
+  }
+  return {
+    daftarPegawai: daftarPegawai,
+    selectedId: target ? target.id : '',
+    profilAwal: profilAwal,
+    profilError: profilError
+  };
 }
 
 // ====================================================================
@@ -20,8 +43,8 @@ function bukaFormulirCuti() {
 function prosesCutiGenerator(payload) {
   validasiPayloadCuti_(payload);
   const cfg = bacaConfig();
-  const profil = ambilProfilCuti(payload.idPegawai || payload.nama);
-  const dataSurat = siapkanDataNotaDinas(payload);
+  const profil = ambilProfilCuti(payload.idPegawai || payload.nama, cfg);
+  const dataSurat = siapkanDataNotaDinas(payload, profil, cfg);
 
   // 1. Siapkan Struktur Folder (Tahun dan Bulan berdasarkan Tanggal Pengajuan)
   const tglPengajuan = keTanggal(payload.tanggalPengajuan);
@@ -94,7 +117,7 @@ function prosesCutiGenerator(payload) {
 
   // Jika Pegawai Lapangan, ambil data Danru
   if (/^REGU [ABCD]$/i.test(profil.kategori)) {
-    const danruData = ambilDataPersetujuanRegu(profil.id);
+    const danruData = ambilDataPersetujuanRegu(profil);
     replacements["{{nama_danru}}"] = danruData.namaKetua;
     replacements["{{nip_danru}}"] = danruData.nipLengkapKetua;       // Untuk tanda tangan
     replacements["{{nip_danru_angka}}"] = danruData.nipKetua;        // Untuk isi surat
@@ -202,7 +225,7 @@ function daftarPegawaiCuti() {
   return bacaPegawai().map(function(p) { return { id: p.id, nama: p.nama, jabatan: p.jabatan }; }).sort(function(a, b) { return a.nama.localeCompare(b.nama, 'id'); });
 }
 
-function ambilProfilCuti(idAtauNama) {
+function ambilProfilCuti(idAtauNama, cfgOpt) {
   const rows = bacaTabel(SHEET.REGU_MAPPING, { wajib: true });
   const active = rows.filter(function(p) { return !Object.prototype.hasOwnProperty.call(p, 'aktif') || benar(p.aktif); });
   const targetKey = teks(idAtauNama);
@@ -214,7 +237,7 @@ function ambilProfilCuti(idAtauNama) {
   const p = matches[0], tmt = keTanggal(p.tmt_kerja);
   if (!tmt) throw new Error('TMT kerja tidak valid: ' + p.nama);
   
-  const cfg = bacaConfig(), jenis = cariJenis(bacaJenisPegawai(), p.jenis);
+  const cfg = cfgOpt || bacaConfig(), jenis = cariJenis(bacaJenisPegawai(), p.jenis);
   if (!jenis) throw new Error('Jenis pegawai tidak dikenali: ' + p.jenis);
   
   return {
@@ -281,8 +304,9 @@ function cariPejabatCuti(jabatan, jenis) {
   };
 }
 
-function siapkanDataNotaDinas(payload) {
-  const profil = ambilProfilCuti(payload.idPegawai || payload.nama), cfg = bacaConfig();
+function siapkanDataNotaDinas(payload, profilOpt, cfgOpt) {
+  const cfg = cfgOpt || bacaConfig();
+  const profil = profilOpt || ambilProfilCuti(payload.idPegawai || payload.nama, cfg);
   const jumlah = hitungJumlahCuti(payload.tanggalMulai, payload.tanggalSelesai, profil.kategori, profil.id);
   
   if (jumlah < 1) throw new Error('Tidak ada hari kerja pada rentang yang dipilih.');
@@ -311,8 +335,10 @@ function siapkanDataNotaDinas(payload) {
   };
 }
 
-function ambilDataPersetujuanRegu(idAtauNama) {
-  const profile = ambilProfilCuti(idAtauNama);
+function ambilDataPersetujuanRegu(idAtauProfil) {
+  const profile = (idAtauProfil && typeof idAtauProfil === 'object' && idAtauProfil.kategori)
+    ? idAtauProfil
+    : ambilProfilCuti(idAtauProfil);
   const members = bacaPegawai().filter(function(p) { return teksAtas(p.kategori) === teksAtas(profile.kategori); });
   const leaders = members.filter(function(p) { return p.ketua; });
   

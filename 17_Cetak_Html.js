@@ -44,13 +44,15 @@ function logoRekapBase64() {
 
 
 function cetakDokumenHtml() {
- try {
- const paket=muatJadwalTersimpan_();
- const cfg=paket.cfg,mesin=paket.mesin,kamusPelapis=paket.kamusPelapis,hariLibur=paket.hariLibur;
- const kelompok=susunKelompokCetak(cfg,mesin,kamusPelapis,hariLibur,paket);
- const html=rakitDokumenHtml(cfg,mesin,kamusPelapis,hariLibur,kelompok);
- tampilkanDialogCetak(html,cfg,kelompok);
- }catch(e){pesan('Error',e.message);}
+  bukaDialogCetakAsync_('JADWAL', 'Dokumen Cetak Jadwal A4', 430);
+}
+
+function siapkanPayloadCetakJadwal_() {
+  const paket = muatJadwalTersimpan_();
+  const cfg = paket.cfg, mesin = paket.mesin, kamusPelapis = paket.kamusPelapis, hariLibur = paket.hariLibur;
+  const kelompok = susunKelompokCetak(cfg, mesin, kamusPelapis, hariLibur, paket);
+  const html = rakitDokumenHtml(cfg, mesin, kamusPelapis, hariLibur, kelompok);
+  return rakitOpsiDialogCetakJadwal_(html, cfg, kelompok);
 }
 
 // ------------------------------------------------------------------
@@ -582,7 +584,7 @@ function gayaCetakGelap(kamusShift, kamusPelapis) {
 // DIALOG
 // ------------------------------------------------------------------
 
-function tampilkanDialogCetak(html, cfg, kelompok) {
+function rakitOpsiDialogCetakJadwal_(html, cfg, kelompok) {
   const jumlahPegawai = kelompok.reduce(function (t, g) { return t + g.baris.length; }, 0);
   const ringkas = kelompok.map(function (g) {
     return escapeHtml(g.kategori) + ' (' + g.baris.length + ')';
@@ -592,15 +594,14 @@ function tampilkanDialogCetak(html, cfg, kelompok) {
   const peringatanHtml = cfg.ditetapkanTgl ? '' :
     '<b>Tanggal penetapan belum diisi</b><br>' +
     'Dokumen ini memakai <b>1 ' + escapeHtml(cfg.bulan + ' ' + cfg.tahun) + '</b>. ' +
-    'Kalau penetapannya di tanggal lain, isi <code>ditetapkan_tgl</code> di sheet Config lalu cetak ulang.';
+    'Kalau penetapannya di tanggal lain, isi <code>ditetapkan_tgl</code> di sheet Beranda lalu cetak ulang.';
 
   const langkahHtml =
-    '<li>Klik <b>Simpan sebagai HTML</b> — berkas <code>' + escapeHtml(namaBerkas) + '</code> akan tersimpan</li>' +
-    '<li>Buka berkasnya di Chrome, lalu tekan Ctrl+P atau Cmd+P</li>' +
+    '<li>Klik <b>Buka di Tab Baru</b> atau <b>Simpan sebagai HTML</b></li>' +
+    '<li>Tekan <b>Ctrl+P</b> atau <b>Cmd+P</b> di browser</li>' +
     '<li>Pilih <b>Landscape</b>, kertas <b>A4</b>, dan aktifkan <b>Background graphics</b></li>';
 
-  tampilkanDialogCetakUmum_({
-    judulDialog: 'Dokumen Cetak A4',
+  return {
     periodeLabel: cfg.bulan + ' ' + cfg.tahun,
     jumlahPegawai: jumlahPegawai,
     ringkasHtml: ringkas,
@@ -608,7 +609,6 @@ function tampilkanDialogCetak(html, cfg, kelompok) {
     langkahHtml: langkahHtml,
     catatanCetak: 'Tanpa Background graphics, semua warna hilang dan jadwal tercetak putih polos.',
     namaBerkas: namaBerkas,
-    html: html,
-    tinggi: 600
-  });
+    html: html
+  };
 }

@@ -447,24 +447,30 @@ function warnaUntukGelap(hexBg) {
 }
 
 /**
- * Tampilkan dialog cetak/unduh HTML bersama untuk Jadwal maupun Rekap.
- * @param {{judulDialog: string, periodeLabel: string, jumlahPegawai: number,
- *   ringkasHtml: string, peringatanHtml: string, langkahHtml: string,
- *   catatanCetak: string, namaBerkas: string, html: string, tinggi?: number}} opsi
+ * Buka shell dialog cetak secara INSTAN (0 pembacaan sheet/Drive sebelum dialog tampil),
+ * lalu muat dokumen HTML secara asynchronous lewat google.script.run.
+ * @param {'JADWAL'|'REKAP'|'PERSONIL'} jenisCetak
+ * @param {string} judulDialog
+ * @param {number=} tinggi
  */
-function tampilkanDialogCetakUmum_(opsi) {
+function bukaDialogCetakAsync_(jenisCetak, judulDialog, tinggi) {
   const tpl = HtmlService.createTemplateFromFile('Dialog_Cetak_Html');
-  tpl.periodeLabel = opsi.periodeLabel;
-  tpl.jumlahPegawai = opsi.jumlahPegawai;
-  tpl.ringkasHtml = opsi.ringkasHtml;
-  tpl.peringatanHtml = opsi.peringatanHtml || '';
-  tpl.langkahHtml = opsi.langkahHtml;
-  tpl.catatanCetak = opsi.catatanCetak || '';
-  tpl.namaBerkas = opsi.namaBerkas;
-  tpl.html = opsi.html;
+  tpl.jenisCetak = jenisCetak;
 
   SpreadsheetApp.getUi().showModalDialog(
-    tpl.evaluate().setWidth(720).setHeight(opsi.tinggi || 600),
-    opsi.judulDialog
+    tpl.evaluate().setWidth(640).setHeight(tinggi || 440),
+    judulDialog
   );
+}
+
+/**
+ * Endpoint async yang dipanggil oleh Dialog_Cetak_Html setelah dialog terbuka.
+ * @param {'JADWAL'|'REKAP'|'PERSONIL'} jenisCetak
+ * @return {Object}
+ */
+function muatDokumenCetakAsync(jenisCetak) {
+  if (jenisCetak === 'JADWAL') return siapkanPayloadCetakJadwal_();
+  if (jenisCetak === 'REKAP') return siapkanPayloadCetakRekap_();
+  if (jenisCetak === 'PERSONIL') return siapkanPayloadCetakPersonil_();
+  throw new Error('Jenis dokumen cetak tidak dikenali: ' + jenisCetak);
 }

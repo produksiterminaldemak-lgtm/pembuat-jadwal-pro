@@ -36,54 +36,31 @@
 // ------------------------------------------------------------------
 
 function cetakRekapHtml() {
-  try {
-    const paket=muatJadwalTersimpan_();
-    const cfg=paket.cfg, mesin=paket.mesin, kamusPelapis=paket.kamusPelapis;
-    const hariLibur=paket.hariLibur, struktur=paket.struktur, sheetJadwal=paket.sheet;
-
-const hasil = hitungRekap(
-  sheetJadwal, struktur, cfg, mesin, kamusPelapis
-);
-
-muatAbsensiDariSheetRekap_(cfg, hasil);
-
-// SK dan SKC sudah punya kolom tetap sendiri (lihat KOLOM_REKAP_ABSENSI),
-// jadi disingkirkan dari daftar kolom pelapis generik supaya tidak dobel.
-const kodeTerpakai = kodePelapisTerpakaiDiAbsensi();
-hasil.pelapisRekap = hasil.pelapisRekap.filter(function (p) {
-  return kodeTerpakai.indexOf(p.kode) === -1;
-});
-
-hasil._kamusShift = mesin.kamusShift;
-hasil._kamusPelapis = kamusPelapis;
-
-    if (!hasil.baris.length) {
-      pesan(
-        'Rekap kosong',
-        'Tidak ada pegawai yang dapat dicetak.'
-      );
-      return;
-    }
-
-    const html = rakitDokumenRekapHtml(
-      cfg,
-      mesin,
-      kamusPelapis,
-      hasil
-    );
-
-    tampilkanDialogCetakRekap(
-      html,
-      cfg,
-      hasil
-    );
-
-  } catch (e) {
-  pesan(
-    'Error',
-    e.message + '\n\n' + e.stack
-  );
+  bukaDialogCetakAsync_('REKAP', 'Dokumen Cetak Rekap A4', 430);
 }
+
+function siapkanPayloadCetakRekap_() {
+  const paket = muatJadwalTersimpan_();
+  const cfg = paket.cfg, mesin = paket.mesin, kamusPelapis = paket.kamusPelapis;
+  const struktur = paket.struktur, sheetJadwal = paket.sheet;
+
+  const hasil = hitungRekap(sheetJadwal, struktur, cfg, mesin, kamusPelapis);
+  muatAbsensiDariSheetRekap_(cfg, hasil);
+
+  const kodeTerpakai = kodePelapisTerpakaiDiAbsensi();
+  hasil.pelapisRekap = hasil.pelapisRekap.filter(function (p) {
+    return kodeTerpakai.indexOf(p.kode) === -1;
+  });
+
+  hasil._kamusShift = mesin.kamusShift;
+  hasil._kamusPelapis = kamusPelapis;
+
+  if (!hasil.baris.length) {
+    throw new Error('Tidak ada pegawai yang dapat dicetak.');
+  }
+
+  const html = rakitDokumenRekapHtml(cfg, mesin, kamusPelapis, hasil);
+  return rakitOpsiDialogCetakRekap_(html, cfg, hasil);
 }
 
 
@@ -334,6 +311,13 @@ function rakitDokumenRekapHtml(
     '})();' +
     '</script>';
 
+  const logoSrc = logoRekapBase64();
+  const scriptLogo =
+    '<script>' +
+    '(function(){var s=' + JSON.stringify(logoSrc) + ';' +
+    'document.querySelectorAll("img.logo-rekap").forEach(function(el){el.src=s;});})();' +
+    '</script>';
+
   return (
     '<!doctype html>' +
     '<html lang="id">' +
@@ -359,6 +343,7 @@ function rakitDokumenRekapHtml(
     '<div class="sheet">' +
     isi +
     '</div>' +
+    scriptLogo +
     scriptAutoFit +
     '</body>' +
     '</html>'
@@ -449,11 +434,7 @@ function bagianKepalaRekap(
 }
 
 function placeholderLogoRekap() {
-  return (
-    '<img src="' +
-    logoRekapBase64() +
-    '" class="logo-rekap" alt="Logo Kemenhub">'
-  );
+  return '<img class="logo-rekap" alt="Logo Kemenhub">';
 }
 
 // ------------------------------------------------------------------
@@ -1054,7 +1035,7 @@ function gayaCetakRekap() {
   return HtmlService.createHtmlOutputFromFile('Rekap_Print_Styles').getContent();
 }
 
-function tampilkanDialogCetakRekap(html, cfg, hasil) {
+function rakitOpsiDialogCetakRekap_(html, cfg, hasil) {
   const kelompok = kelompokRekapMenurutJenis(hasil);
   const jumlahPegawai = hasil.baris.length;
   const ringkas = kelompok.map(function (g) {
@@ -1064,15 +1045,14 @@ function tampilkanDialogCetakRekap(html, cfg, hasil) {
 
   const peringatanHtml = cfg.tanggalRekap ? '' :
     '<b>Tanggal rekap belum diisi</b><br>' +
-    'Dokumen ini memakai tanggal default. Isi <code>tanggal_rekap</code> di sheet Config jika diperlukan.';
+    'Dokumen ini memakai tanggal default. Isi <code>tanggal_rekap</code> di sheet Beranda jika diperlukan.';
 
   const langkahHtml =
-    '<li>Klik <b>Simpan sebagai HTML</b> — berkas <code>' + escapeHtml(namaBerkas) + '</code> akan tersimpan</li>' +
-    '<li>Buka berkasnya di Chrome, lalu tekan Ctrl+P atau Cmd+P</li>' +
-    '<li>Pilih <b>Portrait</b>, kertas <b>A4</b>, dan aktifkan <b>Background graphics</b></li>';
+    '<li>Klik <b>Buka di Tab Baru</b> atau <b>Simpan sebagai HTML</b></li>' +
+    '<li>Tekan <b>Ctrl+P</b> atau <b>Cmd+P</b> di browser</li>' +
+    '<li>Pilih <b>Landscape</b>, kertas <b>A4</b>, dan aktifkan <b>Background graphics</b></li>';
 
-  tampilkanDialogCetakUmum_({
-    judulDialog: 'Dokumen Cetak Rekap A4',
+  return {
     periodeLabel: cfg.bulan + ' ' + cfg.tahun,
     jumlahPegawai: jumlahPegawai,
     ringkasHtml: ringkas,
@@ -1080,7 +1060,6 @@ function tampilkanDialogCetakRekap(html, cfg, hasil) {
     langkahHtml: langkahHtml,
     catatanCetak: '',
     namaBerkas: namaBerkas,
-    html: html,
-    tinggi: 620
-  });
+    html: html
+  };
 }

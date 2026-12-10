@@ -724,7 +724,7 @@ function gambarAnomali(
 // LAPORAN
 // ------------------------------------------------------------------
 
-function laporkanRekap(cfg, hasil) {
+function rakitLaporanRekapHtml_(cfg, hasil) {
   const menyimpang =
     hasil.baris.filter(function (b) {
       return b.selisihHari !== 0;
@@ -833,11 +833,5 @@ function laporkanRekap(cfg, hasil) {
       namaSheetRekap(cfg) + ', dan otomatis siap dipakai di menu 4. Cetak Rekap A4 (PDF).</span></div>';
   }
 
-  tampilkanLaporan(
-    'Rekapitulasi ' +
-    cfg.bulan +
-    ' ' +
-    cfg.tahun,
-    html
-  );
+  return html;
 }

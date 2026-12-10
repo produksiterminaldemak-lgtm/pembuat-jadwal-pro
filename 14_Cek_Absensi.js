@@ -17,29 +17,24 @@ const KOLOM_META_REKAP_ABSENSI = 25;   // Kolom Y: metadata ringkasan & lokasi m
 const KOLOM_IDX_MATRIKS_ABSENSI = 38;  // Kolom AL: ID pegawai per baris matriks (tersembunyi)
 
 function bukaDialogRekap() {
-  try {
-    const cfg = bacaConfig();
-    const sheetJadwal = ambilSheet(namaSheetJadwal(cfg), false);
-    if (!sheetJadwal) {
-      pesan(
-        'Jadwal belum dibuat',
-        'Sheet "' + namaSheetJadwal(cfg) + '" belum tersedia.\n\n' +
-        'Jalankan menu "1. Buat / Perbarui Jadwal" terlebih dahulu sebelum membuat Rekap.'
-      );
-      return;
-    }
+  SpreadsheetApp.getUi().showModalDialog(
+    HtmlService.createHtmlOutputFromFile('Dialog_Rekap_Absensi').setWidth(490).setHeight(450),
+    'Rekap Hari, Jam Kerja & Cek Absensi Mesin'
+  );
+}
 
-    const tpl = HtmlService.createTemplateFromFile('Dialog_Rekap_Absensi');
-    tpl.periodeLabel = cfg.bulan + ' ' + cfg.tahun;
-    tpl.namaSheetOutput = namaSheetRekap(cfg);
-
-    SpreadsheetApp.getUi().showModalDialog(
-      tpl.evaluate().setWidth(480).setHeight(420),
-      'Rekap & Cek Absensi Mesin — ' + cfg.bulan + ' ' + cfg.tahun
-    );
-  } catch (e) {
-    pesan('Error', e.message);
-  }
+function ambilInfoAwalRekap() {
+  const cfg = bacaConfig();
+  const nmJadwal = namaSheetJadwal(cfg);
+  const nmRekap = namaSheetRekap(cfg);
+  const ss = ambilSpreadsheet();
+  return {
+    periodeLabel: cfg.bulan + ' ' + cfg.tahun,
+    namaSheetJadwal: nmJadwal,
+    namaSheetOutput: nmRekap,
+    adaJadwal: !!ss.getSheetByName(nmJadwal),
+    adaRekapLama: !!ss.getSheetByName(nmRekap)
+  };
 }
 
 function prosesRekapDenganAbsensi(payload) {
@@ -68,12 +63,16 @@ function prosesRekapDenganAbsensi(payload) {
   }
 
   const namaSheet = namaSheetRekap(cfg);
-  const sheet = siapkanSheetOutput(namaSheet);
-  if (!sheet) return;
+  const sheet = siapkanSheetOutput(namaSheet, { tanpaAlert: true });
+  if (!sheet) return null;
 
   gambarRekap(sheet, cfg, mesin, kamusPelapis, hasil);
   sheet.activate();
-  laporkanRekap(cfg, hasil);
+  return {
+    ok: true,
+    namaSheet: namaSheet,
+    laporanHtml: rakitLaporanRekapHtml_(cfg, hasil)
+  };
 }
 
 // ------------------------------------------------------------------

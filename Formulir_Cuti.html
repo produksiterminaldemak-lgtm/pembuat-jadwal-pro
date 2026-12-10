@@ -54,7 +54,9 @@
 <body>
   <div class="bar">
     <label>Pegawai</label>
-    <select id="pegawai" onchange="muatProfil()"></select>
+    <select id="pegawai" onchange="muatProfil()" disabled>
+      <option value="">⏳ Memuat daftar pegawai...</option>
+    </select>
     
     <label>Jenis Cuti</label>
     <select id="jenis">
@@ -83,7 +85,7 @@
     <input id="alamat" type="text" placeholder="Alamat selama cuti">
     <input id="telepon" type="text" placeholder="Telepon">
     
-    <button class="primary" id="btnGenerate" onclick="generateDokumen()">Generate Dokumen</button>
+    <button class="primary" id="btnGenerate" onclick="generateDokumen()" disabled>Generate Dokumen</button>
     <span id="status" class="status"></span>
   </div>
 
@@ -103,22 +105,11 @@
   </div>
 
   <script>
-    const pegawai = <?!=pegawaiJson?>;
+    let pegawai = [];
     let profil = null;
     const el = id => document.getElementById(id);
 
     function init(){
-      const sel = el('pegawai');
-      pegawai.forEach(p => {
-        const o = document.createElement('option');
-        o.value = p.id;
-        o.textContent = p.nama;
-        sel.appendChild(o);
-      });
-      
-      const target = pegawai.find(p => p.jabatan === 'Pengawas Satuan Pelayanan');
-      if (target) sel.value = target.id;
-      
       const now = new Date();
       const iso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
       
@@ -126,7 +117,55 @@
       el('jenis').value = 'Cuti Tahunan';
       el('alasan').value = 'Keperluan Keluarga';
       
-      muatProfil();
+      setStatus('Memuat daftar pegawai...', '#2563eb');
+      google.script.run
+        .withSuccessHandler(function(info){
+          pegawai = (info && info.daftarPegawai) || [];
+          const sel = el('pegawai');
+          sel.innerHTML = '';
+
+          if (!pegawai.length) {
+            const kosong = document.createElement('option');
+            kosong.value = '';
+            kosong.textContent = '-- Tidak ada pegawai aktif --';
+            sel.appendChild(kosong);
+            setStatus('Tidak ada pegawai aktif di Regu_Mapping.', '#b91c1c');
+            return;
+          }
+
+          pegawai.forEach(p => {
+            const o = document.createElement('option');
+            o.value = p.id;
+            o.textContent = p.nama;
+            sel.appendChild(o);
+          });
+
+          if (info.selectedId) {
+            sel.value = info.selectedId;
+          }
+          sel.disabled = false;
+
+          if (info.profilAwal) {
+            profil = info.profilAwal;
+            el('alamat').value = profil.alamat || '';
+            el('telepon').value = profil.telepon || '';
+            el('btnGenerate').disabled = false;
+            setStatus('');
+          } else if (info.profilError) {
+            profil = null;
+            el('alamat').value = '';
+            el('telepon').value = '';
+            el('btnGenerate').disabled = false;
+            setStatus(info.profilError, '#b91c1c');
+          } else {
+            el('btnGenerate').disabled = false;
+            muatProfil();
+          }
+        })
+        .withFailureHandler(function(err){
+          setStatus('Gagal memuat data awal: ' + (err && err.message ? err.message : String(err)), '#b91c1c');
+        })
+        .ambilInfoAwalCutiAsync();
     }
 
     function muatProfil(){
